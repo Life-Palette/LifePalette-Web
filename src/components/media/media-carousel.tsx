@@ -70,12 +70,14 @@ interface MediaCarouselProps {
   loop?: boolean;
   onIndexChange?: (index: number) => void;
   onSlideClick?: (index: number) => void;
+  videoPaused?: boolean;
 }
 
 const MediaCarousel = ({
   images,
   imageDuration = 3000,
   initialIndex = 0,
+  videoPaused = false,
   loop = true,
   onIndexChange,
   onSlideClick,
@@ -486,7 +488,10 @@ const MediaCarousel = ({
                 <MediaPlayer
                   className="h-full w-full"
                   isActive={index === currentIndex}
-                  isPlaying={index === currentIndex}
+                  isPlaying={
+                    index === currentIndex &&
+                    !(videoPaused && mediaType === "video")
+                  }
                   media={image}
                   onDurationChange={mediaCallbacks[index].onDurationChange}
                   onEnded={mediaCallbacks[index].onEnded}

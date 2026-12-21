@@ -43,7 +43,7 @@
     "@fontsource-variable/geist": "^5.3.1",
     "@iceywu/utils": "^0.1.0",
     "@life-palette/media": "0.3.0",
-    "@life-palette/ui": "0.1.1",
+    "@life-palette/ui": "0.1.2",
     "@life-palette/uploader": "2.1.0",
     "@platejs/basic-nodes": "^53.0.0",
     "@platejs/link": "^53.3.5",

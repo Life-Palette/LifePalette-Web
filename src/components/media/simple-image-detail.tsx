@@ -367,6 +367,7 @@ export default function SimpleImageDetail({
                   carouselRef.current?.pause();
                 }}
                 ref={carouselRef}
+                videoPaused={imagePreviewOpen}
               />
             </div>
           )}

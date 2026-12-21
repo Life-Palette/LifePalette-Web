@@ -417,6 +417,8 @@ function PublishEditor({
         </header>
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <MediaComposer
+            accept="image/*,video/*"
+            addLabel="添加图片或视频"
             canEditLocation={canEditLocation}
             disabled={isSubmitting || uploadState.isUploading}
             mapBaseUrl={config.MAP_BASE_URL}

@@ -136,9 +136,17 @@ export default function MediaPlayer({
     [videoPlaying]
   );
 
-  const toggleMute = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    setMuted((prev) => !prev);
+  const bindMuteButton = useCallback((button: HTMLButtonElement | null) => {
+    if (!button) {
+      return;
+    }
+    const toggleMute = (event: MouseEvent) => {
+      // The carousel handles native clicks before React's delegated handler.
+      event.stopPropagation();
+      setMuted((previous) => !previous);
+    };
+    button.addEventListener("click", toggleMute);
+    return () => button.removeEventListener("click", toggleMute);
   }, []);
 
   return (
@@ -183,7 +191,7 @@ export default function MediaPlayer({
           {!!loaded && (
             <button
               className="absolute top-4 right-4 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-black/40 backdrop-blur-sm transition-colors hover:bg-black/60"
-              onClick={toggleMute}
+              ref={bindMuteButton}
               type="button"
             >
               {muted ? (
