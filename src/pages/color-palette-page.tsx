@@ -173,29 +173,29 @@ export default function ColorPalettePage() {
 
   return (
     <PageLayout activeTab="colors" title="色集">
-      <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/20">
+      <div className="from-background via-background to-muted/20 min-h-screen bg-gradient-to-b">
         {/* 装饰性背景 */}
         <div className="pointer-events-none fixed inset-0 overflow-hidden">
-          <div className="absolute -top-32 -right-32 h-80 w-80 rounded-full bg-primary/5 blur-3xl" />
+          <div className="bg-primary/5 absolute -top-32 -right-32 h-80 w-80 rounded-full blur-3xl" />
           <div className="absolute top-1/2 -left-32 h-64 w-64 rounded-full bg-violet-500/5 blur-3xl" />
         </div>
 
         {/* 简洁头部 */}
-        <div className="relative sticky top-0 z-40 border-border/20 border-b bg-background/50 backdrop-blur-xl">
+        <div className="border-border/20 bg-background/50 relative sticky top-0 z-40 border-b backdrop-blur-xl">
           <div className="mx-auto max-w-6xl px-4 py-4">
             <div className="flex items-center justify-between">
               {/* 左侧：标题 + 统计标签 */}
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
-                  <Palette className="h-5 w-5 text-primary" />
-                  <h1 className="font-semibold text-xl">色集</h1>
+                  <Palette className="text-primary h-5 w-5" />
+                  <h1 className="text-xl font-semibold">色集</h1>
                 </div>
                 {!isLoading && (
                   <div className="hidden items-center gap-2 sm:flex">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 font-medium text-primary text-xs">
+                    <span className="bg-primary/10 text-primary inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium">
                       {totalColors} 色
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-muted-foreground text-xs">
+                    <span className="bg-muted text-muted-foreground inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs">
                       {totalImages.toLocaleString()} 图
                     </span>
                   </div>
@@ -203,7 +203,7 @@ export default function ColorPalettePage() {
               </div>
 
               {/* 右侧：视图切换 */}
-              <div className="flex items-center gap-1 rounded-xl bg-muted/50 p-1">
+              <div className="bg-muted/50 flex items-center gap-1 rounded-xl p-1">
                 <Button
                   className="h-8 w-8 rounded-lg p-0"
                   onClick={() => setViewMode("grid")}
@@ -241,13 +241,13 @@ export default function ColorPalettePage() {
           ) : colors.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-24">
               <div className="relative">
-                <div className="absolute -inset-4 rounded-full bg-gradient-to-br from-primary/10 to-violet-500/10 blur-2xl" />
-                <div className="relative flex h-24 w-24 items-center justify-center rounded-full bg-muted ring-1 ring-border/50">
-                  <Palette className="h-12 w-12 text-muted-foreground/40" />
+                <div className="from-primary/10 absolute -inset-4 rounded-full bg-gradient-to-br to-violet-500/10 blur-2xl" />
+                <div className="bg-muted ring-border/50 relative flex h-24 w-24 items-center justify-center rounded-full ring-1">
+                  <Palette className="text-muted-foreground/40 h-12 w-12" />
                 </div>
               </div>
-              <h3 className="mt-6 font-semibold text-lg">暂无色彩数据</h3>
-              <p className="mt-2 max-w-xs text-center text-muted-foreground text-sm">
+              <h3 className="mt-6 text-lg font-semibold">暂无色彩数据</h3>
+              <p className="text-muted-foreground mt-2 max-w-xs text-center text-sm">
                 上传图片后，AI 将自动提取主色调
               </p>
             </div>
@@ -264,16 +264,16 @@ export default function ColorPalettePage() {
 
               {/* 分隔线 + 标题 */}
               <div className="mb-6 flex items-center gap-4">
-                <div className="h-px flex-1 bg-gradient-to-r from-transparent via-border to-transparent" />
-                <span className="font-medium text-muted-foreground text-xs">
+                <div className="via-border h-px flex-1 bg-gradient-to-r from-transparent to-transparent" />
+                <span className="text-muted-foreground text-xs font-medium">
                   全部颜色
                 </span>
-                <div className="h-px flex-1 bg-gradient-to-r from-transparent via-border to-transparent" />
+                <div className="via-border h-px flex-1 bg-gradient-to-r from-transparent to-transparent" />
               </div>
 
               {/* 颜色网格 */}
               <div
-                className="scrollbar-thin scrollbar-track-transparent scrollbar-thumb-border/30 overflow-auto"
+                className="scrollbar-thumb-border/30 scrollbar-thin scrollbar-track-transparent overflow-auto"
                 ref={parentRef}
                 style={{ height: "calc(100vh - 520px)", minHeight: "300px" }}
               >
@@ -327,7 +327,7 @@ export default function ColorPalettePage() {
                 {/* 加载更多 */}
                 {!!isFetchingMoreColors && (
                   <div className="flex items-center justify-center py-6">
-                    <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                    <Loader2 className="text-muted-foreground h-5 w-5 animate-spin" />
                   </div>
                 )}
                 {!hasMoreColors && colors.length > 0 && (

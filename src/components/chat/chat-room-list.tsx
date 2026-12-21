@@ -92,14 +92,14 @@ function ChatRoomItem({
             />
           ) : (
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-200 dark:bg-neutral-700">
-              <span className="font-semibold text-lg text-neutral-600 dark:text-neutral-300">
+              <span className="text-lg font-semibold text-neutral-600 dark:text-neutral-300">
                 {getRoomName(room).charAt(0)}
               </span>
             </div>
           )}
           {room.unreadCount > 0 && (
             <Badge
-              className="absolute -top-1 -right-1 h-5 min-w-[20px] px-1 font-bold text-[10px]"
+              className="absolute -top-1 -right-1 h-5 min-w-[20px] px-1 text-[10px] font-bold"
               variant="destructive"
             >
               {room.unreadCount > 99 ? "99+" : room.unreadCount}
@@ -114,7 +114,7 @@ function ChatRoomItem({
               {getRoomName(room)}
             </h3>
             {!!room.lastMessageTime && (
-              <span className="ml-2 flex-shrink-0 text-neutral-400 text-xs dark:text-neutral-500">
+              <span className="ml-2 flex-shrink-0 text-xs text-neutral-400 dark:text-neutral-500">
                 {formatDistanceToNow(new Date(room.lastMessageTime))}
               </span>
             )}
@@ -156,8 +156,8 @@ export default function ChatRoomList({
   return (
     <div className="flex h-full flex-col bg-white dark:bg-neutral-900">
       {/* 头部 */}
-      <div className="flex items-center justify-between border-neutral-100 border-b px-5 py-4 dark:border-neutral-800">
-        <h2 className="font-bold text-neutral-900 text-xl dark:text-white">
+      <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4 dark:border-neutral-800">
+        <h2 className="text-xl font-bold text-neutral-900 dark:text-white">
           消息
         </h2>
       </div>
@@ -181,7 +181,7 @@ export default function ChatRoomList({
               />
             </svg>
           </div>
-          <p className="text-neutral-500 text-sm dark:text-neutral-400">
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">
             暂无聊天
           </p>
         </div>

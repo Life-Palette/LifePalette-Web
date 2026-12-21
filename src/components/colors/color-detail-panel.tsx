@@ -1,20 +1,15 @@
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Check, Copy, Image, Loader2 } from "lucide-react";
-import {
-  type MouseEvent,
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import type { MouseEvent, ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import ImagePreview from "@/components/media/image-preview";
 import OptimizedImage from "@/components/media/optimized-image";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-import { type ColorItem, type FileItem, getLuminance, hexToRgb } from "./types";
+import type { ColorItem, FileItem } from "./types";
+import { getLuminance, hexToRgb } from "./types";
 
 interface ColorDetailPanelProps {
   color: ColorItem | null;
@@ -147,7 +142,7 @@ export default function ColorDetailPanel({
                   const globalIndex = startIndex + idx;
                   return (
                     <button
-                      className="group relative aspect-square cursor-pointer overflow-hidden rounded-lg border-0 bg-muted p-0 text-left"
+                      className="group bg-muted relative aspect-square cursor-pointer overflow-hidden rounded-lg border-0 p-0 text-left"
                       data-index={globalIndex}
                       key={file.id}
                       onClick={handleImageClick}
@@ -158,7 +153,7 @@ export default function ColorDetailPanel({
                         image={file}
                       />
                       <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-                        <span className="font-medium text-white text-xs">
+                        <span className="text-xs font-medium text-white">
                           点击预览
                         </span>
                       </div>
@@ -172,14 +167,14 @@ export default function ColorDetailPanel({
         {/* 加载更多指示器 */}
         {!!isFetchingMore && (
           <div className="flex items-center justify-center py-4">
-            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-            <span className="ml-2 text-muted-foreground text-sm">
+            <Loader2 className="text-muted-foreground h-5 w-5 animate-spin" />
+            <span className="text-muted-foreground ml-2 text-sm">
               加载中...
             </span>
           </div>
         )}
         {!hasMore && files.length > 0 && (
-          <div className="py-4 text-center text-muted-foreground text-sm">
+          <div className="text-muted-foreground py-4 text-center text-sm">
             已加载全部
           </div>
         )}
@@ -187,7 +182,7 @@ export default function ColorDetailPanel({
     );
   } else {
     imageContent = (
-      <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
+      <div className="text-muted-foreground flex flex-col items-center justify-center py-8">
         <Image className="h-12 w-12 opacity-50" />
         <p className="mt-2 text-sm">暂无相关图片</p>
       </div>
@@ -206,7 +201,7 @@ export default function ColorDetailPanel({
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span
                 className={cn(
-                  "font-bold font-mono text-3xl tracking-wider",
+                  "font-mono text-3xl font-bold tracking-wider",
                   textColor
                 )}
               >
@@ -239,13 +234,13 @@ export default function ColorDetailPanel({
                 )}
               </Button>
             </div>
-            <div className="absolute right-0 bottom-0 left-0 h-8 bg-gradient-to-t from-background to-transparent" />
+            <div className="from-background absolute right-0 bottom-0 left-0 h-8 bg-gradient-to-t to-transparent" />
           </div>
 
           {/* 相关图片区 - 虚拟列表 */}
           <div className="flex min-h-0 flex-1 flex-col p-6">
             <div className="mb-4 flex flex-shrink-0 items-center gap-2">
-              <Image className="h-5 w-5 text-muted-foreground" />
+              <Image className="text-muted-foreground h-5 w-5" />
               <h3 className="font-semibold">包含此颜色的图片</h3>
               <span className="text-muted-foreground text-sm">
                 ({color.count})

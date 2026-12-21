@@ -15,9 +15,9 @@ interface MarkdownPreviewProps {
 function generateId(text: string): string {
   return text
     .replace(/[\u{1F600}-\u{1F64F}]/gu, "") // 移除 emoji
-    .replace(/[^\w\u4e00-\u9fa5\s-]/g, "") // 保留中文、字母、数字
+    .replace(/[^\w\u4e00-\u9fa5\s-]/gu, "") // 保留中文、字母、数字
     .trim()
-    .replace(/\s+/g, "-")
+    .replace(/\s+/gu, "-")
     .toLowerCase();
 }
 
@@ -25,7 +25,7 @@ function generateId(text: string): string {
 const components: Components = {
   a: ({ children, href, ...props }) => (
     <a
-      className="font-medium text-primary transition-colors hover:underline"
+      className="text-primary font-medium transition-colors hover:underline"
       href={href}
       rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
       target={href?.startsWith("http") ? "_blank" : undefined}
@@ -36,7 +36,7 @@ const components: Components = {
   ),
   blockquote: ({ children, ...props }) => (
     <blockquote
-      className="my-6 rounded-r border-muted-foreground/40 border-l-2 bg-muted/30 px-4 py-3 text-muted-foreground italic"
+      className="border-muted-foreground/40 bg-muted/30 text-muted-foreground my-6 rounded-r border-l-2 px-4 py-3 italic"
       {...props}
     >
       {children}
@@ -47,7 +47,7 @@ const components: Components = {
     const id = generateId(text);
     return (
       <h1
-        className="mt-6 mb-4 text-center font-bold text-2xl text-foreground"
+        className="text-foreground mt-6 mb-4 text-center text-2xl font-bold"
         id={id}
         {...props}
       >
@@ -60,7 +60,7 @@ const components: Components = {
     const id = generateId(text);
     return (
       <h2
-        className="mt-10 mb-5 scroll-mt-20 border-border border-b pb-3 font-semibold text-foreground text-xl"
+        className="border-border text-foreground mt-10 mb-5 scroll-mt-20 border-b pb-3 text-xl font-semibold"
         id={id}
         {...props}
       >
@@ -73,7 +73,7 @@ const components: Components = {
     const id = generateId(text);
     return (
       <h3
-        className="mt-10 mb-4 scroll-mt-20 border-primary border-l-2 pl-3 font-semibold text-foreground text-lg"
+        className="border-primary text-foreground mt-10 mb-4 scroll-mt-20 border-l-2 pl-3 text-lg font-semibold"
         id={id}
         {...props}
       >
@@ -86,7 +86,7 @@ const components: Components = {
     const id = generateId(text);
     return (
       <h4
-        className="mt-6 mb-3 scroll-mt-20 font-semibold text-base text-foreground"
+        className="text-foreground mt-6 mb-3 scroll-mt-20 text-base font-semibold"
         id={id}
         {...props}
       >
@@ -95,19 +95,19 @@ const components: Components = {
     );
   },
   hr: ({ ...props }) => (
-    <hr className="my-8 border-border/60 border-t" {...props} />
+    <hr className="border-border/60 my-8 border-t" {...props} />
   ),
   li: ({ children, ...props }) => (
     <li
-      className="flex items-start gap-3 text-muted-foreground leading-relaxed"
+      className="text-muted-foreground flex items-start gap-3 leading-relaxed"
       {...props}
     >
-      <span className="mt-[0.45rem] inline-block h-2 w-2 shrink-0 rounded-full bg-foreground/40" />
+      <span className="bg-foreground/40 mt-[0.45rem] inline-block h-2 w-2 shrink-0 rounded-full" />
       <span className="flex-1">{children}</span>
     </li>
   ),
   table: ({ children, ...props }) => (
-    <div className="my-6 overflow-x-auto rounded-lg border border-border">
+    <div className="border-border my-6 overflow-x-auto rounded-lg border">
       <table className="w-full border-collapse text-sm" {...props}>
         {children}
       </table>
@@ -115,7 +115,7 @@ const components: Components = {
   ),
   td: ({ children, ...props }) => (
     <td
-      className="border-border/50 border-b px-4 py-3 text-muted-foreground"
+      className="border-border/50 text-muted-foreground border-b px-4 py-3"
       {...props}
     >
       {children}
@@ -123,7 +123,7 @@ const components: Components = {
   ),
   th: ({ children, ...props }) => (
     <th
-      className="border-border border-b px-4 py-3 text-left font-semibold text-foreground"
+      className="border-border text-foreground border-b px-4 py-3 text-left font-semibold"
       {...props}
     >
       {children}
@@ -135,7 +135,7 @@ const components: Components = {
     </thead>
   ),
   tr: ({ children, ...props }) => (
-    <tr className="transition-colors hover:bg-muted/30" {...props}>
+    <tr className="hover:bg-muted/30 transition-colors" {...props}>
       {children}
     </tr>
   ),

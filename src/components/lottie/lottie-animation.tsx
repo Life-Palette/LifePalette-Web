@@ -1,4 +1,5 @@
-import { Lottie, type LottieHandle, type LottieProps } from "lottie-react";
+import type { LottieHandle, LottieProps } from "lottie-react";
+import { Lottie } from "lottie-react";
 
 import type React from "react";
 import { useEffect, useMemo, useRef } from "react";
@@ -97,7 +98,7 @@ const LottieAnimation: React.FC<LottieAnimationProps> = ({
           />
         </button>
         {!!loadingText && (
-          <p className="mt-4 text-gray-500 text-sm dark:text-gray-400">
+          <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">
             {loadingText}
           </p>
         )}
@@ -124,12 +125,12 @@ const LottieAnimation: React.FC<LottieAnimationProps> = ({
           />
         </button>
         {!!emptyTitle && (
-          <h3 className="mt-4 font-medium text-gray-900 text-lg dark:text-gray-100">
+          <h3 className="mt-4 text-lg font-medium text-gray-900 dark:text-gray-100">
             {emptyTitle}
           </h3>
         )}
         {!!emptyDescription && (
-          <p className="mt-2 text-center text-gray-500 text-sm dark:text-gray-400">
+          <p className="mt-2 text-center text-sm text-gray-500 dark:text-gray-400">
             {emptyDescription}
           </p>
         )}

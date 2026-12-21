@@ -2,7 +2,8 @@ import { Check, Copy, ImageIcon } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { type ColorItem, getLuminance } from "./types";
+import type { ColorItem } from "./types";
+import { getLuminance } from "./types";
 
 interface ColorCardProps {
   color: ColorItem;
@@ -36,8 +37,8 @@ export default function ColorCard({
     return (
       <div
         className={cn(
-          "group flex cursor-pointer items-center gap-4 rounded-2xl border border-border/30 bg-background/80 p-4 backdrop-blur-md transition-all duration-300 hover:border-border/60 hover:shadow-lg",
-          isSelected && "border-primary/50 ring-2 ring-primary ring-offset-2"
+          "group border-border/30 bg-background/80 hover:border-border/60 flex cursor-pointer items-center gap-4 rounded-2xl border p-4 backdrop-blur-md transition-all duration-300 hover:shadow-lg",
+          isSelected && "border-primary/50 ring-primary ring-2 ring-offset-2"
         )}
       >
         <button
@@ -57,10 +58,10 @@ export default function ColorCard({
           </div>
 
           <div className="min-w-0 flex-1">
-            <span className="font-mono font-semibold text-sm uppercase tracking-wide">
+            <span className="font-mono text-sm font-semibold tracking-wide uppercase">
               {color.hex}
             </span>
-            <p className="mt-0.5 flex items-center gap-1.5 text-muted-foreground text-xs">
+            <p className="text-muted-foreground mt-0.5 flex items-center gap-1.5 text-xs">
               <ImageIcon className="h-3 w-3" />
               {color.count} 张图片
             </p>
@@ -76,7 +77,7 @@ export default function ColorCard({
           {copied ? (
             <Check className="h-3.5 w-3.5 text-green-500" />
           ) : (
-            <Copy className="h-3.5 w-3.5 text-muted-foreground" />
+            <Copy className="text-muted-foreground h-3.5 w-3.5" />
           )}
         </Button>
       </div>
@@ -98,7 +99,7 @@ export default function ColorCard({
         "ring-1 ring-black/5 ring-inset",
         sizeClasses[size],
         isSelected &&
-          "scale-[1.03] ring-2 ring-primary ring-offset-2 ring-offset-background"
+          "ring-primary ring-offset-background scale-[1.03] ring-2 ring-offset-2"
       )}
     >
       <button
@@ -117,7 +118,7 @@ export default function ColorCard({
         <div className="absolute top-2.5 left-2.5 z-10">
           <div
             className={cn(
-              "flex items-center gap-1 rounded-full px-2 py-0.5 font-medium text-[11px] backdrop-blur-sm",
+              "flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium backdrop-blur-sm",
               luminance > 0.5
                 ? "bg-black/10 text-black/70"
                 : "bg-white/15 text-white/80"
@@ -138,7 +139,7 @@ export default function ColorCard({
           <div>
             <span
               className={cn(
-                "font-bold font-mono text-sm tracking-wider",
+                "font-mono text-sm font-bold tracking-wider",
                 textColor
               )}
             >
@@ -179,7 +180,7 @@ export default function ColorCard({
       >
         <span
           className={cn(
-            "font-mono font-semibold text-xs tracking-wide",
+            "font-mono text-xs font-semibold tracking-wide",
             textColor
           )}
         >

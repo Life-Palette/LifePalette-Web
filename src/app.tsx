@@ -8,6 +8,10 @@ import { performanceMonitor } from "@/utils/performance";
 const router = createRouter({ routeTree });
 
 declare module "@tanstack/react-router" {
+  interface HistoryState {
+    fromTopicDialog?: boolean;
+    returnFromTopicEdit?: boolean;
+  }
   interface Register {
     router: typeof router;
   }

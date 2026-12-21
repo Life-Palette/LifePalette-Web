@@ -1,17 +1,19 @@
-import { analyzeMedia } from "@life-palette/media";
+import type { PreparedMediaUpload } from "@life-palette/ui";
+import { prepareMediaUpload } from "@life-palette/ui";
+import type {
+  UploadedFile as ApiUploadedFile,
+  UploadProgress as ApiUploadProgress,
+} from "@life-palette/uploader/web";
 import {
-  type UploadedFile as ApiUploadedFile,
-  type UploadProgress as ApiUploadProgress,
-  compressImage,
   createUploader,
   detectLivePhotoPairs,
 } from "@life-palette/uploader/web";
 import { config } from "@/config/env";
 import { filesApi } from "@/services/api";
-import {
-  isValidUploadLocation,
-  type UploadLocation,
-} from "@/utils/upload/location";
+import type { UploadLocation } from "@/utils/upload/location";
+import { isValidUploadLocation } from "@/utils/upload/location";
+
+export { type PreparedMediaUpload, prepareMediaUpload } from "@life-palette/ui";
 
 export const uploader = createUploader({
   apiBaseUrl: config.API_BASE_URL,
@@ -25,10 +27,7 @@ export interface UploadedFile extends ApiUploadedFile {
 }
 
 export type UploadStage =
-  | ApiUploadProgress["stage"]
-  | "compress"
-  | "analyze"
-  | "complete";
+  ApiUploadProgress["stage"] | "compress" | "analyze" | "complete";
 export interface UploadProgress {
   percent: number;
   stage: UploadStage;
@@ -40,6 +39,7 @@ export interface MediaUploadOptions {
   location?: UploadLocation;
   maxSizeMB?: number;
   onProgress?: (progress: UploadProgress) => void;
+  prepared?: PreparedMediaUpload;
 }
 
 export const DEFAULT_UPLOAD_OPTIONS = {
@@ -52,44 +52,28 @@ export async function uploadMedia(
   file: File,
   options: MediaUploadOptions = {}
 ): Promise<UploadedFile> {
-  const compressionWeight = options.compress ? 10 : 0;
-  if (options.compress) {
-    options.onProgress?.({ percent: 0, stage: "compress" });
-  }
-  const processed = options.compress
-    ? await compressImage(file, {
-        maxSizeMB: options.maxSizeMB,
-        onProgress: (percent) =>
-          options.onProgress?.({
-            percent: Math.round(percent * 0.1),
-            stage: "compress",
-          }),
-      })
-    : file;
-  if (options.compress) {
-    options.onProgress?.({ percent: compressionWeight, stage: "compress" });
-  }
-  const metadata = await analyzeMedia(processed, {
-    colorCount: 5,
-    includeRawExif: true,
-    onProgress: ({ percent, stage }) => {
-      options.onProgress?.({
-        percent: Math.round(
-          compressionWeight +
-            (stage === "md5"
-              ? percent * 0.1
-              : 10 + percent * ((20 - compressionWeight) / 100))
-        ),
-        stage: stage === "md5" ? "md5" : "analyze",
-      });
-    },
-  });
+  const cached = options.prepared;
+  const prepared =
+    cached?.source === file &&
+    cached.compress === !!options.compress &&
+    cached.maxSizeMB === options.maxSizeMB
+      ? cached
+      : await prepareMediaUpload(file, options);
+  const processed = prepared.file;
+  // Draft coordinates can change after preparation; never mutate the cached analysis.
+  const metadata = { ...prepared.metadata };
   if (isValidUploadLocation(options.location)) {
     const location = { lat: options.location.lat, lng: options.location.lng };
     if (metadata.image) {
-      metadata.image.exif = { ...metadata.image.exif, ...location };
+      metadata.image = {
+        ...metadata.image,
+        exif: { ...metadata.image.exif, ...location },
+      };
     } else if (metadata.video) {
-      metadata.video.exif = { ...metadata.video.exif, ...location };
+      metadata.video = {
+        ...metadata.video,
+        exif: { ...metadata.video.exif, ...location },
+      };
     }
   }
   const ranges = {
@@ -119,5 +103,4 @@ export async function linkLivePhotoPairs(files: UploadedFile[]) {
   }
 }
 
-// biome-ignore lint/performance/noBarrelFile: exposes the package pairing utility used by the media picker
 export { detectLivePhotoPairs } from "@life-palette/uploader/web";

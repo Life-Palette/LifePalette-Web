@@ -90,7 +90,7 @@ export default function NotificationItem({
 
   return (
     <div
-      className={`block cursor-pointer border-border border-b p-4 transition-colors hover:bg-accent ${
+      className={`border-border hover:bg-accent block cursor-pointer border-b p-4 transition-colors ${
         notification.isRead ? "" : "bg-blue-50/50 dark:bg-blue-950/20"
       }`}
       onClick={handleClick}
@@ -109,7 +109,7 @@ export default function NotificationItem({
           </Avatar>
           {/* 类型图标 */}
           <div
-            className={`absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center rounded-full bg-background shadow-sm ${typeConfig?.color}`}
+            className={`bg-background absolute -right-1 -bottom-1 flex h-6 w-6 items-center justify-center rounded-full shadow-sm ${typeConfig?.color}`}
           >
             <TypeIcon size={14} />
           </div>
@@ -119,10 +119,10 @@ export default function NotificationItem({
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0 flex-1">
-              <p className="font-medium text-foreground text-sm">
+              <p className="text-foreground text-sm font-medium">
                 {notification.sendUserInfo.name}
               </p>
-              <p className="mt-1 text-muted-foreground text-sm">
+              <p className="text-muted-foreground mt-1 text-sm">
                 {notification.content}
               </p>
             </div>
@@ -134,12 +134,12 @@ export default function NotificationItem({
 
           {/* 关联对象预览 */}
           {!!notification.objInfo && (
-            <div className="mt-2 rounded-lg bg-muted/50 p-2">
-              <p className="line-clamp-1 font-medium text-sm">
+            <div className="bg-muted/50 mt-2 rounded-lg p-2">
+              <p className="line-clamp-1 text-sm font-medium">
                 {notification.objInfo.title}
               </p>
               {!!notification.objInfo.content && (
-                <p className="mt-1 line-clamp-2 text-muted-foreground text-xs">
+                <p className="text-muted-foreground mt-1 line-clamp-2 text-xs">
                   {notification.objInfo.content}
                 </p>
               )}
@@ -147,7 +147,7 @@ export default function NotificationItem({
           )}
 
           {/* 时间 */}
-          <p className="mt-2 text-muted-foreground text-xs">
+          <p className="text-muted-foreground mt-2 text-xs">
             {formatRelativeTime(notification.createdAt)}
           </p>
         </div>

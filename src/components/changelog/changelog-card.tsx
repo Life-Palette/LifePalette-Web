@@ -64,13 +64,13 @@ export default function ChangelogCard({ changelog }: ChangelogCardProps) {
 
   return (
     <Link params={{ version: changelog.version }} to="/changelog/$version">
-      <Card className="group cursor-pointer transition-all duration-200 hover:border-primary/30 hover:shadow-md">
+      <Card className="group hover:border-primary/30 cursor-pointer transition-all duration-200 hover:shadow-md">
         <div className="p-5">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0 flex-1">
               {/* 版本和类型 */}
               <div className="mb-2 flex flex-wrap items-center gap-2">
-                <span className="font-mono font-semibold text-foreground text-lg transition-colors group-hover:text-primary">
+                <span className="text-foreground group-hover:text-primary font-mono text-lg font-semibold transition-colors">
                   {changelog.version}
                 </span>
                 <Badge
@@ -83,13 +83,13 @@ export default function ChangelogCard({ changelog }: ChangelogCardProps) {
               </div>
 
               {/* 标题 */}
-              <h3 className="line-clamp-2 font-medium text-base text-foreground">
+              <h3 className="text-foreground line-clamp-2 text-base font-medium">
                 {changelog.title}
               </h3>
 
               {/* 发布时间 */}
               {!!changelog.publishedAt && (
-                <div className="mt-2 flex items-center gap-1.5 text-muted-foreground text-sm">
+                <div className="text-muted-foreground mt-2 flex items-center gap-1.5 text-sm">
                   <Calendar className="h-3.5 w-3.5" />
                   <span>{formatDate(changelog.publishedAt)}</span>
                 </div>
@@ -97,8 +97,8 @@ export default function ChangelogCard({ changelog }: ChangelogCardProps) {
             </div>
 
             {/* 箭头指示 */}
-            <div className="flex-shrink-0 rounded-full bg-muted/50 p-1.5 transition-colors group-hover:bg-primary/10">
-              <ChevronRight className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-primary" />
+            <div className="bg-muted/50 group-hover:bg-primary/10 flex-shrink-0 rounded-full p-1.5 transition-colors">
+              <ChevronRight className="text-muted-foreground group-hover:text-primary h-4 w-4 transition-colors" />
             </div>
           </div>
         </div>

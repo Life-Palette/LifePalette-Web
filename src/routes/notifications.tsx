@@ -8,14 +8,13 @@ import KeepAlivePage from "@/components/common/keep-alive-page";
 import LoadingSpinner from "@/components/common/loading-spinner";
 import ScrollRestoreContainer from "@/components/common/scroll-restore-container";
 import NotificationFilter from "@/components/notification/notification-filter";
+import { Button } from "@/components/ui/button";
+import { useMarkAllAsRead, useNotifications } from "@/hooks/use-notifications";
+import type { NotificationMessage } from "@/types";
 
 const NotificationList = lazy(
   () => import("../components/notification/notification-list")
 );
-
-import { Button } from "@/components/ui/button";
-import { useMarkAllAsRead, useNotifications } from "@/hooks/use-notifications";
-import type { NotificationMessage } from "@/types";
 
 function NotificationsPage() {
   const [activeType, setActiveType] = useState<string>("all");
@@ -76,10 +75,10 @@ function NotificationsPage() {
 
   return (
     <AuthGuard>
-      <div className="mx-auto min-h-screen max-w-3xl bg-background">
+      <div className="bg-background mx-auto min-h-screen max-w-3xl">
         {/* 页面标题 */}
-        <div className="border-border border-b bg-background px-4 py-4">
-          <h1 className="font-semibold text-foreground text-xl">通知</h1>
+        <div className="border-border bg-background border-b px-4 py-4">
+          <h1 className="text-foreground text-xl font-semibold">通知</h1>
         </div>
 
         {/* 筛选栏 */}
@@ -91,7 +90,7 @@ function NotificationsPage() {
 
         {/* 操作栏 */}
         {notifications.length > 0 && (
-          <div className="border-border border-b bg-background px-4 py-3">
+          <div className="border-border bg-background border-b px-4 py-3">
             <Button
               className="text-sm"
               disabled={markAllAsReadMutation.isPending}

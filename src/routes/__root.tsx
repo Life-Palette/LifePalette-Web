@@ -13,7 +13,7 @@ export const Route = createRootRoute({
       <TooltipProvider>
         <ErrorBoundary>
           <AliveScope>
-            <div className="min-h-screen bg-background text-foreground">
+            <div className="bg-background text-foreground min-h-screen">
               <Outlet />
             </div>
             {/* 邮箱绑定检查弹窗 */}

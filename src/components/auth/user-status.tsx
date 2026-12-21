@@ -17,7 +17,7 @@ export default function UserStatus({
     return (
       <div className={`flex items-center gap-2 ${className}`}>
         <div className="h-4 w-4 animate-pulse rounded-full bg-gray-300" />
-        <span className="text-gray-500 text-sm">{MESSAGES.STATUS.LOADING}</span>
+        <span className="text-sm text-gray-500">{MESSAGES.STATUS.LOADING}</span>
       </div>
     );
   }
@@ -28,7 +28,7 @@ export default function UserStatus({
         <div className="flex h-6 w-6 items-center justify-center rounded-full bg-green-100">
           <User className="text-green-600" size={14} />
         </div>
-        <span className="text-gray-700 text-sm">
+        <span className="text-sm text-gray-700">
           {MESSAGES.STATUS.WELCOME(user.name)}
         </span>
       </div>
@@ -37,7 +37,7 @@ export default function UserStatus({
 
   return (
     <button
-      className={`flex items-center gap-2 text-gray-500 text-sm transition-colors hover:text-gray-700 ${className}`}
+      className={`flex items-center gap-2 text-sm text-gray-500 transition-colors hover:text-gray-700 ${className}`}
       onClick={onLogin}
       type="button"
     >

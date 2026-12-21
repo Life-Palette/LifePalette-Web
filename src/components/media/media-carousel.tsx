@@ -1,6 +1,6 @@
 import { registerComponents } from "@eosjs/ui";
+import type { Ref } from "react";
 import {
-  type Ref,
   useCallback,
   useImperativeHandle,
   useMemo,
@@ -28,6 +28,8 @@ type CarouselElement = HTMLElement & {
     onComplete?: () => void;
   }) => void;
   stopSlideProgress: () => void;
+  pauseSlideProgress: () => void;
+  resumeSlideProgress: () => void;
   setSlideLoading: (loading: boolean) => void;
   updateProgress: (progress: number) => void;
 };
@@ -62,6 +64,7 @@ const MediaCarousel = ({
 }: MediaCarouselProps & { ref?: Ref<MediaCarouselRef> }) => {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const carouselRef = useRef<CarouselElement>(null);
+  const pausedMarkerMediaRef = useRef<string | null>(null);
   const progressStartedForRef = useRef<string | number | null>(null);
   const pendingMediaIdRef = useRef<string | number | null>(null);
   const loadedImagesRef = useRef(new Set<string | number>());
@@ -86,6 +89,9 @@ const MediaCarousel = ({
           carousel.next();
         },
       });
+      if (pausedMarkerMediaRef.current === mediaId) {
+        carousel.pauseSlideProgress();
+      }
     },
     [images.length]
   );
@@ -107,10 +113,13 @@ const MediaCarousel = ({
     (e: Event) => {
       const idx = (e as CustomEvent).detail?.currentIndex ?? 0;
       setCurrentIndex(idx);
+      if (pausedMarkerMediaRef.current !== images[idx]?.sec_uid) {
+        pausedMarkerMediaRef.current = null;
+      }
       progressStartedForRef.current = null;
       onIndexChange?.(idx);
     },
-    [onIndexChange]
+    [images, onIndexChange]
   );
 
   const handleSlideActive = useCallback(
@@ -179,6 +188,19 @@ const MediaCarousel = ({
     [startSlideProgress]
   );
 
+  const handleMarkerDetailsOpenChange = useCallback(
+    (mediaId: string, open: boolean) => {
+      if (open) {
+        pausedMarkerMediaRef.current = mediaId;
+        carouselRef.current?.pauseSlideProgress();
+      } else if (pausedMarkerMediaRef.current === mediaId) {
+        pausedMarkerMediaRef.current = null;
+        carouselRef.current?.resumeSlideProgress();
+      }
+    },
+    []
+  );
+
   const handleVideoEnded = useCallback(() => undefined, []);
 
   const handleSlideClick = useCallback(
@@ -197,8 +219,15 @@ const MediaCarousel = ({
         onDurationChange: (duration: number) =>
           handleDurationChange(image.sec_uid, duration),
         onImageLoad: () => handleImageLoad(image.sec_uid),
+        onMarkerDetailsOpenChange: (open: boolean) =>
+          handleMarkerDetailsOpenChange(image.sec_uid, open),
       })),
-    [handleDurationChange, handleImageLoad, images]
+    [
+      handleDurationChange,
+      handleImageLoad,
+      handleMarkerDetailsOpenChange,
+      images,
+    ]
   );
 
   // 初始化第一张
@@ -237,6 +266,9 @@ const MediaCarousel = ({
         virtual-threshold={999}
       >
         {images.map((image, index) => {
+          const distance = Math.abs(index - currentIndex);
+          const shouldMount =
+            distance <= 1 || (loop && distance === images.length - 1);
           let mediaType = "image";
           if (checkIsVideo(image)) {
             mediaType = "video";
@@ -256,15 +288,20 @@ const MediaCarousel = ({
                 width: "100%",
               }}
             >
-              <MediaPlayer
-                className="h-full w-full"
-                isActive={index === currentIndex}
-                isPlaying={index === currentIndex}
-                media={image}
-                onDurationChange={mediaCallbacks[index].onDurationChange}
-                onEnded={handleVideoEnded}
-                onImageLoad={mediaCallbacks[index].onImageLoad}
-              />
+              {!!shouldMount && (
+                <MediaPlayer
+                  className="h-full w-full"
+                  isActive={index === currentIndex}
+                  isPlaying={index === currentIndex}
+                  media={image}
+                  onDurationChange={mediaCallbacks[index].onDurationChange}
+                  onEnded={handleVideoEnded}
+                  onImageLoad={mediaCallbacks[index]?.onImageLoad}
+                  onMarkerDetailsOpenChange={
+                    mediaCallbacks[index]?.onMarkerDetailsOpenChange
+                  }
+                />
+              )}
             </div>
           );
         })}

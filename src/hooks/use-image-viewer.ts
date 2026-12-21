@@ -1,15 +1,20 @@
 /* biome-ignore-all lint/style/noNestedTernary: this existing integration requires the current implementation */
 import { registerComponents } from "@eosjs/ui";
 import { createElement, useCallback, useEffect, useRef, useState } from "react";
-import { createRoot, type Root } from "react-dom/client";
-import {
-  type TransformChangeState,
-  type ViewerItem,
-  ViewerPro,
-  type ViewerProOptions,
+import { createPortal } from "react-dom";
+import type { Root } from "react-dom/client";
+import { createRoot } from "react-dom/client";
+import type {
+  TransformChangeState,
+  ViewerItem,
+  ViewerProOptions,
 } from "viewer-pro";
+import { ViewerPro } from "viewer-pro";
 import ImageInfoPanel from "@/components/media/image-info-panel";
-import type { PostImage } from "@/types";
+import ImageMarkerOverlay from "@/components/media/image-marker-overlay";
+import { filesApi } from "@/services/api";
+import type { ImageMarker, PostImage } from "@/types";
+import { readImageMarkers } from "@/utils/image-markers";
 import { generateOssImageParams, isVideo } from "@/utils/media";
 
 export type {
@@ -25,13 +30,96 @@ registerComponents();
  */
 export type ImageObj = ViewerItem;
 
-export function useImageViewer(initialOptions: ViewerProOptions = {}) {
+function updatePreviewScrim(renderNode: HTMLElement, hash?: string) {
+  // The dialog owns the scrim; ViewerPro only transforms the inner render node.
+  const dialog = renderNode.closest(".image-preview-container");
+  if (!dialog) {
+    return;
+  }
+  let scrim = dialog.querySelector<HTMLElement>(
+    ":scope > [data-preview-color-scrim]"
+  );
+  if (!hash) {
+    scrim?.remove();
+    return;
+  }
+
+  if (!scrim) {
+    scrim = document.createElement("div");
+    scrim.dataset.previewColorScrim = "";
+    scrim.setAttribute("aria-hidden", "true");
+    const backdrop = document.createElement("eos-image");
+    backdrop.setAttribute("src-type", "blurhash");
+    backdrop.setAttribute("object-fit", "fill");
+    backdrop.setAttribute("loading", "eager");
+    backdrop.setAttribute("width", "100%");
+    backdrop.setAttribute("height", "100%");
+    backdrop.setAttribute("show-delay", "0");
+    for (const slot of ["loading", "error"]) {
+      const blank = document.createElement("span");
+      blank.slot = slot;
+      backdrop.append(blank);
+    }
+    scrim.append(backdrop);
+    dialog.prepend(scrim);
+  }
+
+  const backdrop = scrim.querySelector("eos-image");
+  if (backdrop?.getAttribute("src") !== hash) {
+    backdrop?.setAttribute("src", hash);
+  }
+}
+
+export function useImageViewer(
+  initialOptions: ViewerProOptions = {},
+  enabled = true,
+  loadFileMarkers = false
+) {
   const [images, setImages] = useState<ViewerItem[]>(
     initialOptions.images || []
   );
+  const [markerFrames, setMarkerFrames] = useState<
+    Map<
+      number,
+      {
+        node: HTMLElement;
+        markers: ImageMarker[];
+        ratio: number;
+      }
+    >
+  >(new Map());
   const viewerRef = useRef<ViewerPro | null>(null);
   const renderedContainers = useRef(new Map<number, HTMLElement>());
   const renderedRoots = useRef(new Map<number, Root>());
+
+  const fileMarkerRequests = useRef(
+    new Map<
+      string,
+      { controller: AbortController; request: Promise<ImageMarker[]> }
+    >()
+  );
+
+  const loadCanonicalMarkers = useCallback((uid: string) => {
+    const current = fileMarkerRequests.current.get(uid);
+    if (current) {
+      return current.request;
+    }
+    const controller = new AbortController();
+    const request = filesApi
+      .getBySecUid<{ image_markers?: unknown }>(uid, "all", {
+        cache: "no-store",
+        signal: controller.signal,
+      })
+      .then(({ result }) => readImageMarkers(result?.image_markers) ?? [])
+      .catch(() => {
+        if (fileMarkerRequests.current.get(uid)?.controller === controller) {
+          fileMarkerRequests.current.delete(uid);
+        }
+        return [];
+      });
+    fileMarkerRequests.current.set(uid, { controller, request });
+    return request;
+  }, []);
 
   // 自定义加载节点
   const createCustomLoadingNode = useCallback(() => {
@@ -95,41 +183,6 @@ export function useImageViewer(initialOptions: ViewerProOptions = {}) {
     []
   );
 
-  // 检测是否为移动端
-  const isMobile = useCallback(
-    () => window.innerWidth <= 768 || "ontouchstart" in window,
-    []
-  );
-
-  // 根据图片宽高比计算 frame 尺寸（移动端使用更大的占比）
-  const applyImageFrameSize = useCallback(
-    (frame: HTMLElement, imgObj: ViewerItem) => {
-      const w = Number(imgObj.width);
-      const h = Number(imgObj.height);
-      const ratio = w > 0 && h > 0 ? w / h : 1;
-      requestAnimationFrame(() => {
-        const parent = frame.parentElement;
-        if (!parent) {
-          return;
-        }
-        const mobile = isMobile();
-        const fillRatio = mobile ? 0.95 : 0.9;
-        const maxWidth = parent.clientWidth * fillRatio;
-        const maxHeight = parent.clientHeight * fillRatio;
-        let frameWidth = maxWidth;
-        let frameHeight = frameWidth / ratio;
-        if (frameHeight > maxHeight) {
-          frameHeight = maxHeight;
-          frameWidth = frameHeight * ratio;
-        }
-        frame.style.width = `${frameWidth}px`;
-        frame.style.height = `${frameHeight}px`;
-      });
-    },
-    [isMobile]
-  );
-
-  // 自定义渲染节点
   const createCustomRenderNode = useCallback(
     (imgObj: ViewerItem, idx: number) => {
       const box = document.createElement("div");
@@ -150,13 +203,13 @@ export function useImageViewer(initialOptions: ViewerProOptions = {}) {
       contentLayer.style.justifyContent = "center";
       contentLayer.style.width = "100%";
       contentLayer.style.height = "100%";
+      contentLayer.style.containerType = "size";
       contentLayer.style.transformOrigin = "center center";
       contentLayer.style.willChange = "transform";
 
       const createEosImage = (src: string) => {
         const image = document.createElement("eos-image");
         const imageWithMetadata = imgObj as ViewerItem & {
-          blurhash?: string;
           displaySrc?: string;
           title?: string;
         };
@@ -169,31 +222,95 @@ export function useImageViewer(initialOptions: ViewerProOptions = {}) {
         image.style.width = "100%";
         image.style.height = "100%";
         image.style.zIndex = "1";
-
-        if (imageWithMetadata.blurhash) {
-          image.setAttribute("placeholder", imageWithMetadata.blurhash);
-          image.setAttribute("placeholder-fill", "");
-          image.setAttribute("placeholder-type", "blurhash");
-        }
+        image.style.background = "transparent";
 
         return image;
       };
 
+      const setFrameRatio = (
+        frame: HTMLElement,
+        width: number,
+        height: number
+      ) => {
+        if (
+          width > 0 &&
+          height > 0 &&
+          Number.isFinite(width) &&
+          Number.isFinite(height)
+        ) {
+          frame.style.setProperty(
+            "--preview-photo-ratio",
+            String(width / height)
+          );
+        }
+      };
       const createImageFrame = () => {
         const imageFrame = document.createElement("div");
+        imageFrame.className =
+          "[--preview-fit-w:95cqw] [--preview-fit-h:95cqh] md:[--preview-fit-w:90cqw] md:[--preview-fit-h:90cqh]";
+        imageFrame.dataset.previewPhotoFrame = "";
         imageFrame.style.position = "relative";
         imageFrame.style.flex = "0 0 auto";
-        applyImageFrameSize(imageFrame, imgObj);
+        imageFrame.style.width =
+          "min(var(--preview-fit-w), calc(var(--preview-fit-h) * var(--preview-photo-ratio, 1)))";
+        imageFrame.style.height =
+          "min(var(--preview-fit-h), calc(var(--preview-fit-w) / var(--preview-photo-ratio, 1)))";
+        setFrameRatio(imageFrame, Number(imgObj.width), Number(imgObj.height));
         return imageFrame;
+      };
+
+      const appendPhoto = (frame: HTMLElement, src: string) => {
+        const image = createEosImage(src);
+        const markers = (imgObj as ViewerItem & Pick<PostImage, "imageMarkers">)
+          .imageMarkers;
+        image.addEventListener("load", (event) => {
+          const dimensions = (
+            event as CustomEvent<{ width?: number; height?: number }>
+          ).detail;
+          const width = dimensions?.width || Number(imgObj.width);
+          const height = dimensions?.height || Number(imgObj.height);
+          if (!(width > 0 && height > 0)) {
+            return;
+          }
+          setFrameRatio(frame, width, height);
+
+          const showMarkers = (points: ImageMarker[]) => {
+            if (!(points.length && frame.isConnected)) {
+              return;
+            }
+            let layer = frame.querySelector<HTMLElement>(
+              "[data-preview-marker-layer]"
+            );
+            if (!layer) {
+              layer = document.createElement("div");
+              layer.dataset.previewMarkerLayer = "";
+              layer.className = "pointer-events-none absolute inset-0 z-10";
+              frame.appendChild(layer);
+            }
+            setMarkerFrames((previous) =>
+              new Map(previous).set(idx, {
+                node: layer,
+                markers: points,
+                ratio: width / height,
+              })
+            );
+          };
+
+          if (markers) {
+            showMarkers(markers);
+          } else if (loadFileMarkers && imgObj.id && imgObj.type !== "video") {
+            void loadCanonicalMarkers(String(imgObj.id)).then(showMarkers);
+          }
+        });
+        frame.appendChild(image);
       };
 
       if (imgObj.type === "live-photo") {
         const imageFrame = createImageFrame();
-        imageFrame.appendChild(
-          createEosImage(
-            (imgObj as ViewerItem & { displaySrc?: string }).displaySrc ||
-              imgObj.src
-          )
+        appendPhoto(
+          imageFrame,
+          (imgObj as ViewerItem & { displaySrc?: string }).displaySrc ||
+            imgObj.src
         );
         const livePhotoContainer = document.createElement("div");
         livePhotoContainer.id = `live-photo-container-${idx}`;
@@ -207,12 +324,17 @@ export function useImageViewer(initialOptions: ViewerProOptions = {}) {
         contentLayer.appendChild(imageFrame);
       } else if (imgObj.type === "video") {
         const imageFrame = createImageFrame();
-        imageFrame.appendChild(createEosImage(imgObj.thumbnail || imgObj.src));
+        appendPhoto(imageFrame, imgObj.thumbnail || imgObj.src);
         const video = document.createElement("video");
         video.src = imgObj.videoSrc || imgObj.src;
         video.poster = imgObj.thumbnail || "";
         video.controls = true;
         video.preload = "metadata";
+        video.addEventListener(
+          "loadedmetadata",
+          () => setFrameRatio(imageFrame, video.videoWidth, video.videoHeight),
+          { once: true }
+        );
         video.style.width = "100%";
         video.style.height = "100%";
         video.style.objectFit = "contain";
@@ -224,26 +346,27 @@ export function useImageViewer(initialOptions: ViewerProOptions = {}) {
         contentLayer.appendChild(imageFrame);
       } else {
         const imageFrame = createImageFrame();
-        imageFrame.appendChild(
-          createEosImage(
-            (imgObj as ViewerItem & { displaySrc?: string }).displaySrc ||
-              imgObj.src
-          )
+        appendPhoto(
+          imageFrame,
+          (imgObj as ViewerItem & { displaySrc?: string }).displaySrc ||
+            imgObj.src
         );
         contentLayer.appendChild(imageFrame);
       }
 
       box.appendChild(contentLayer);
+      const { blurhash } = imgObj as ViewerItem & Pick<PostImage, "blurhash">;
+      queueMicrotask(() => updatePreviewScrim(box, blurhash));
       return box;
     },
-    [applyImageFrameSize]
+    [loadCanonicalMarkers, loadFileMarkers]
   );
 
   // 处理手势缩放/拖拽/旋转变换（移动端手势缩放必须同步到自定义渲染节点）
   const handleTransformChange = useCallback((state: TransformChangeState) => {
     const { scale, translateX, translateY, rotation, index } = state;
-    const contentLayer = document.getElementById(
-      `custom-render-content-${index}`
+    const contentLayer = document.querySelector<HTMLElement>(
+      `#${CSS.escape(`custom-render-content-${index}`)}`
     );
     if (contentLayer) {
       contentLayer.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale}) rotate(${rotation}deg)`;
@@ -251,16 +374,33 @@ export function useImageViewer(initialOptions: ViewerProOptions = {}) {
   }, []);
 
   // 初始化图片查看器
+  const destroyViewer = useCallback(() => {
+    viewerRef.current?.destroy();
+    viewerRef.current = null;
+    for (const { controller } of fileMarkerRequests.current.values()) {
+      controller.abort();
+    }
+    fileMarkerRequests.current.clear();
+    // A viewer may be replaced during React's commit, so release nested roots after it.
+    const roots = [...renderedRoots.current.values()];
+    renderedRoots.current.clear();
+    renderedContainers.current.clear();
+    if (roots.length) {
+      queueMicrotask(() => {
+        for (const root of roots) {
+          root.unmount();
+        }
+      });
+    }
+  }, []);
+
   const initViewer = useCallback(() => {
     if (images.length === 0) {
       return;
     }
 
     // 销毁旧的实例
-    if (viewerRef.current) {
-      viewerRef.current.close();
-      viewerRef.current = null;
-    }
+    destroyViewer();
 
     const viewerOptions: ViewerProOptions = {
       images,
@@ -302,12 +442,14 @@ export function useImageViewer(initialOptions: ViewerProOptions = {}) {
     createCustomRenderNode,
     createCustomInfoNode,
     handleTransformChange,
+    destroyViewer,
   ]);
 
   // 打开图片预览
   const openPreview = useCallback(
     (index: number) => {
       if (viewerRef.current && index >= 0 && index < images.length) {
+        setMarkerFrames(new Map());
         viewerRef.current.open(index);
       }
     },
@@ -395,26 +537,18 @@ export function useImageViewer(initialOptions: ViewerProOptions = {}) {
 
   // 初始化和清理
   useEffect(() => {
-    if (images.length > 0) {
-      initViewer();
+    if (!(enabled && images.length)) {
+      return;
     }
-  }, [images, initViewer]);
+    initViewer();
+    return destroyViewer;
+  }, [enabled, images.length, initViewer, destroyViewer]);
 
-  useEffect(
-    () => () => {
-      if (viewerRef.current) {
-        viewerRef.current.close();
-        viewerRef.current = null;
-      }
-      // 清理所有渲染的 React 组件
-      for (const root of renderedRoots.current.values()) {
-        root.unmount();
-      }
-      renderedRoots.current.clear();
-      renderedContainers.current.clear();
-    },
-    []
-  );
+  useEffect(() => {
+    if (!enabled) {
+      setMarkerFrames((previous) => (previous.size ? new Map() : previous));
+    }
+  }, [enabled]);
 
   return {
     addImages,
@@ -428,5 +562,15 @@ export function useImageViewer(initialOptions: ViewerProOptions = {}) {
     openPreview,
     updateImages,
     viewer: viewerRef.current,
+    markerPortals: Array.from(markerFrames, ([idx, frame]) =>
+      createPortal(
+        createElement(ImageMarkerOverlay, {
+          markers: frame.markers,
+          ratio: frame.ratio,
+        }),
+        frame.node,
+        idx
+      )
+    ),
   };
 }

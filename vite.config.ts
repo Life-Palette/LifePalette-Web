@@ -71,6 +71,7 @@ export default defineConfig({
     }),
   ],
   resolve: {
+    dedupe: ["react", "react-dom", "@eosjs/ui"],
     alias: {
       "@": path.resolve(import.meta.dirname, "./src"),
     },

@@ -7,7 +7,6 @@
 /* biome-ignore-all lint/style/noNestedTernary: this existing integration requires the current implementation */
 /* biome-ignore-all lint/performance/noJsxPropsBind: profile actions intentionally capture page state */
 
-import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import {
   Bookmark,
@@ -29,17 +28,12 @@ import {
   Venus,
 } from "lucide-react";
 import { useCallback, useState } from "react";
-import { toast } from "sonner";
 import LoadingSpinner from "@/components/common/loading-spinner";
 import SimpleInfiniteScroll from "@/components/common/simple-infinite-scroll";
 import { GithubIcon as Github } from "@/components/icons/github-icon";
-
-const PROTOCOL_PATTERN = /^https?:\/\//;
-
 import LottieAnimation from "@/components/lottie/lottie-animation";
 import TrackPage from "@/components/map/track-page";
 import SimpleImageDetail from "@/components/media/simple-image-detail";
-import CreatePostModal from "@/components/post/create-post-modal";
 import PhotoWall from "@/components/profile/photo-wall";
 import ProfileEditDialog from "@/components/profile/profile-edit-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -59,8 +53,9 @@ import {
   useInfiniteLikedTopics,
   useInfiniteTopics,
 } from "@/hooks/use-topics";
-import { topicsApi } from "@/services/api";
 import { getUserAvatar } from "@/utils/avatar";
+
+const PROTOCOL_PATTERN = /^https?:\/\//u;
 
 type TabType = "posts" | "photos" | "track" | "liked" | "saved";
 
@@ -68,16 +63,6 @@ interface ProfilePageProps {
   initialTab?: TabType;
   userId?: string;
 }
-
-type EditableTopicTag =
-  | {
-      title: string;
-    }
-  | {
-      tag: {
-        title: string;
-      };
-    };
 
 export default function ProfilePage({
   userId: propUserId,
@@ -107,14 +92,6 @@ export default function ProfilePage({
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [cardRect, setCardRect] = useState<DOMRect | null>(null);
-  const [editingTopicId, setEditingTopicId] = useState<string | null>(null);
-  const [editingTopicData, setEditingTopicData] = useState<{
-    title: string;
-    content: string;
-    images?: any[];
-    topicTags?: EditableTopicTag[];
-  } | null>(null);
-  const queryClient = useQueryClient();
 
   // 发送消息处理函数 - 暂时屏蔽
   // const handleSendMessage = useCallback(async () => {
@@ -321,7 +298,7 @@ export default function ProfilePage({
   return (
     <div className="space-y-6">
       {/* 个人信息区域 - 使用 shadcn Card */}
-      <Card className="group relative overflow-hidden border-border/50 pt-0 transition-all hover:border-border">
+      <Card className="group border-border/50 hover:border-border relative overflow-hidden pt-0 transition-all">
         {/* 背景图片区域 - 带视差效果 */}
         <div className="relative h-52 w-full overflow-hidden rounded-t-xl">
           {displayUser.background_file?.url ? (
@@ -333,11 +310,11 @@ export default function ProfilePage({
                 src={displayUser.background_file.url}
                 width={1200}
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-background/0 via-background/0 to-background" />
+              <div className="from-background/0 via-background/0 to-background pointer-events-none absolute inset-0 bg-gradient-to-b" />
             </>
           ) : (
             <div
-              className={`relative h-full w-full overflow-hidden bg-gradient-to-br from-muted via-muted/80 to-muted/60 ${isViewingOwnProfile ? "cursor-pointer transition-colors hover:bg-muted/90" : ""}`}
+              className={`from-muted via-muted/80 to-muted/60 relative h-full w-full overflow-hidden bg-gradient-to-br ${isViewingOwnProfile ? "hover:bg-muted/90 cursor-pointer transition-colors" : ""}`}
               onClick={
                 isViewingOwnProfile
                   ? () => setIsEditDialogOpen(true)
@@ -346,17 +323,17 @@ export default function ProfilePage({
             >
               {/* 几何装饰元素 */}
               <div className="absolute inset-0 opacity-[0.03]">
-                <div className="absolute top-0 left-0 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border-[40px] border-foreground" />
-                <div className="absolute top-1/2 right-0 h-48 w-48 translate-x-1/2 -translate-y-1/2 rounded-full border-[30px] border-foreground" />
+                <div className="border-foreground absolute top-0 left-0 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full border-[40px]" />
+                <div className="border-foreground absolute top-1/2 right-0 h-48 w-48 translate-x-1/2 -translate-y-1/2 rounded-full border-[30px]" />
               </div>
               {/* 仅在查看自己的个人中心时显示添加背景提示 */}
               {!!isViewingOwnProfile && (
                 <div className="flex h-full w-full items-center justify-center">
                   <div className="text-center">
-                    <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-muted-foreground/30 border-dashed">
+                    <div className="border-muted-foreground/30 mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-dashed">
                       <Camera className="text-muted-foreground/50" size={28} />
                     </div>
-                    <p className="font-medium text-muted-foreground/60 text-sm">
+                    <p className="text-muted-foreground/60 text-sm font-medium">
                       添加背景图片
                     </p>
                   </div>
@@ -369,7 +346,7 @@ export default function ProfilePage({
           {!!isViewingOwnProfile && (
             <Button
               aria-label="编辑个人资料"
-              className="absolute top-5 right-5 h-10 w-10 rounded-xl border-border/50 bg-background/60 backdrop-blur-xl transition-all hover:border-border hover:bg-background/80 hover:shadow-lg"
+              className="border-border/50 bg-background/60 hover:border-border hover:bg-background/80 absolute top-5 right-5 h-10 w-10 rounded-xl backdrop-blur-xl transition-all hover:shadow-lg"
               onClick={() => setIsEditDialogOpen(true)}
               size="icon"
               variant="outline"
@@ -388,10 +365,10 @@ export default function ProfilePage({
             }
           >
             {/* 外层装饰框 */}
-            <div className="absolute -inset-2 rounded-full bg-gradient-to-br from-foreground/5 to-foreground/0" />
+            <div className="from-foreground/5 to-foreground/0 absolute -inset-2 rounded-full bg-gradient-to-br" />
             {/* Avatar 组件 */}
             <Avatar
-              className={`relative h-28 w-28 border-[3px] border-background shadow-2xl ring-1 ring-foreground/5 ${isViewingOwnProfile ? "transition-all duration-300 hover:shadow-primary/20 hover:ring-primary/50" : ""}`}
+              className={`border-background ring-foreground/5 relative h-28 w-28 border-[3px] shadow-2xl ring-1 ${isViewingOwnProfile ? "hover:shadow-primary/20 hover:ring-primary/50 transition-all duration-300" : ""}`}
             >
               <AvatarImage
                 alt={displayUser.username}
@@ -403,16 +380,16 @@ export default function ProfilePage({
               </AvatarFallback>
             </Avatar>
             {/* 装饰元素 - 左上角 */}
-            <div className="absolute -top-1 -left-1 h-3 w-3 rounded-tl-lg border-foreground/20 border-t-2 border-l-2" />
+            <div className="border-foreground/20 absolute -top-1 -left-1 h-3 w-3 rounded-tl-lg border-t-2 border-l-2" />
             {/* 装饰元素 - 右下角 */}
-            <div className="absolute -right-1 -bottom-1 h-3 w-3 rounded-br-lg border-foreground/20 border-r-2 border-b-2" />
+            <div className="border-foreground/20 absolute -right-1 -bottom-1 h-3 w-3 rounded-br-lg border-r-2 border-b-2" />
           </div>
 
           {/* 用户名和签名 */}
           <div className="mb-8">
             <div className="mb-3 flex items-center gap-4">
               <div className="flex items-center gap-3">
-                <h1 className="font-bold text-3xl text-foreground tracking-tight">
+                <h1 className="text-foreground text-3xl font-bold tracking-tight">
                   {displayUser.username}
                 </h1>
                 {/* 性别标识 */}
@@ -431,12 +408,12 @@ export default function ProfilePage({
             </div>
             {/* LP号 */}
             {!!displayUser.lp_id && (
-              <div className="mb-2 inline-flex items-center gap-1.5 text-muted-foreground/50 text-xs">
+              <div className="text-muted-foreground/50 mb-2 inline-flex items-center gap-1.5 text-xs">
                 <Fingerprint size={12} />
                 <span className="font-mono">{displayUser.lp_id}</span>
               </div>
             )}
-            <p className="mb-4 max-w-md text-muted-foreground/80 text-sm leading-relaxed">
+            <p className="text-muted-foreground/80 mb-4 max-w-md text-sm leading-relaxed">
               {displayUser.signature || "记录生活中的美好时光 ✨"}
             </p>
 
@@ -444,7 +421,7 @@ export default function ProfilePage({
             <div className="mb-6 flex flex-wrap gap-3">
               {/* 职业信息 */}
               {!!displayUser.job && (
-                <div className="inline-flex items-center gap-1.5 rounded-lg bg-secondary/50 px-3 py-1.5 text-secondary-foreground text-sm transition-colors hover:bg-secondary/70">
+                <div className="bg-secondary/50 text-secondary-foreground hover:bg-secondary/70 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors">
                   <Briefcase size={14} />
                   <span>{displayUser.job}</span>
                   {!!displayUser.company && (
@@ -458,7 +435,7 @@ export default function ProfilePage({
 
               {/* 位置信息 */}
               {!!displayUser.ipInfo?.city && (
-                <div className="inline-flex items-center gap-1.5 rounded-lg bg-secondary/50 px-3 py-1.5 text-secondary-foreground text-sm transition-colors hover:bg-secondary/70">
+                <div className="bg-secondary/50 text-secondary-foreground hover:bg-secondary/70 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors">
                   <MapPin size={14} />
                   <span>
                     {(displayUser as any).ipInfo.city}
@@ -472,7 +449,7 @@ export default function ProfilePage({
 
               {/* 加入时间 */}
               {!!displayUser.createdAt && (
-                <div className="inline-flex items-center gap-1.5 rounded-lg bg-secondary/50 px-3 py-1.5 text-secondary-foreground text-sm transition-colors hover:bg-secondary/70">
+                <div className="bg-secondary/50 text-secondary-foreground hover:bg-secondary/70 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors">
                   <Calendar size={14} />
                   <span>
                     {new Date(displayUser.createdAt).toLocaleDateString(
@@ -489,12 +466,12 @@ export default function ProfilePage({
               {/* Email */}
               {!!displayUser.email && (
                 <a
-                  className="group flex items-center gap-2 text-muted-foreground text-sm transition-colors hover:text-primary"
+                  className="group text-muted-foreground hover:text-primary flex items-center gap-2 text-sm transition-colors"
                   href={`mailto:${displayUser.email}`}
                 >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary/30 transition-colors group-hover:bg-primary/10">
+                  <div className="bg-secondary/30 group-hover:bg-primary/10 flex h-8 w-8 items-center justify-center rounded-full transition-colors">
                     <Mail
-                      className="transition-colors group-hover:text-primary"
+                      className="group-hover:text-primary transition-colors"
                       size={15}
                     />
                   </div>
@@ -505,7 +482,7 @@ export default function ProfilePage({
               {/* 网站 */}
               {!!displayUser.website && (
                 <a
-                  className="group flex items-center gap-2 text-muted-foreground text-sm transition-colors hover:text-primary"
+                  className="group text-muted-foreground hover:text-primary flex items-center gap-2 text-sm transition-colors"
                   href={
                     displayUser.website.startsWith("http")
                       ? displayUser.website
@@ -514,9 +491,9 @@ export default function ProfilePage({
                   rel="noopener noreferrer"
                   target="_blank"
                 >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary/30 transition-colors group-hover:bg-primary/10">
+                  <div className="bg-secondary/30 group-hover:bg-primary/10 flex h-8 w-8 items-center justify-center rounded-full transition-colors">
                     <Globe
-                      className="transition-colors group-hover:text-primary"
+                      className="group-hover:text-primary transition-colors"
                       size={15}
                     />
                   </div>
@@ -529,14 +506,14 @@ export default function ProfilePage({
               {/* GitHub */}
               {!!displayUser.github && (
                 <a
-                  className="group flex items-center gap-2 text-muted-foreground text-sm transition-colors hover:text-primary"
+                  className="group text-muted-foreground hover:text-primary flex items-center gap-2 text-sm transition-colors"
                   href={`https://github.com/${displayUser.github}`}
                   rel="noopener noreferrer"
                   target="_blank"
                 >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary/30 transition-colors group-hover:bg-primary/10">
+                  <div className="bg-secondary/30 group-hover:bg-primary/10 flex h-8 w-8 items-center justify-center rounded-full transition-colors">
                     <Github
-                      className="transition-colors group-hover:text-primary"
+                      className="group-hover:text-primary transition-colors"
                       size={15}
                     />
                   </div>
@@ -551,10 +528,10 @@ export default function ProfilePage({
             {stats.map((stat, index) => (
               <div className="group/stat relative" key={stat.label}>
                 <div className="flex items-baseline gap-2">
-                  <span className="font-bold text-3xl text-foreground tabular-nums transition-colors group-hover/stat:text-foreground/70">
+                  <span className="text-foreground group-hover/stat:text-foreground/70 text-3xl font-bold tabular-nums transition-colors">
                     {stat.value}
                   </span>
-                  <span className="font-medium text-muted-foreground text-xs uppercase tracking-wider">
+                  <span className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
                     {stat.label}
                   </span>
                 </div>
@@ -569,7 +546,7 @@ export default function ProfilePage({
             ))}
           </div>
           {!!statsError && (
-            <div className="mt-3 flex items-center gap-2 text-muted-foreground text-sm">
+            <div className="text-muted-foreground mt-3 flex items-center gap-2 text-sm">
               <span>统计数据加载失败</span>
               <Button onClick={() => refetchStats()} size="sm" variant="ghost">
                 重试
@@ -585,20 +562,20 @@ export default function ProfilePage({
         onValueChange={handleTabChange}
         value={activeTab}
       >
-        <TabsList className="!h-12 grid w-full grid-cols-5 p-1">
+        <TabsList className="grid !h-12 w-full grid-cols-5 p-1">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             return (
               <TabsTrigger
-                className="flex items-center justify-center gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground flex items-center justify-center gap-2"
                 key={tab.id}
                 value={tab.id}
               >
                 <Icon size={16} />
-                <span className="font-medium text-sm">{tab.label}</span>
+                <span className="text-sm font-medium">{tab.label}</span>
                 {tab.count !== undefined && tab.count > 0 && (
                   <Badge
-                    className="ml-1 h-5 px-1.5 text-xs data-[state=active]:bg-primary-foreground/20 data-[state=active]:text-primary-foreground"
+                    className="data-[state=active]:bg-primary-foreground/20 data-[state=active]:text-primary-foreground ml-1 h-5 px-1.5 text-xs"
                     variant="secondary"
                   >
                     {tab.count}
@@ -760,91 +737,8 @@ export default function ProfilePage({
             setSelectedTopicId(null);
             setCardRect(null);
           }}
-          onEdit={async (topicId) => {
-            try {
-              // 加载话题数据
-              const secUid = String(topicId);
-              const response = await topicsApi.getBySecUid(secUid);
-              if (response.result) {
-                const topic = response.result;
-
-                // 提取图片列表（从 files 字段）
-                const images = topic.files || topic.fileList || [];
-
-                setEditingTopicId(secUid);
-                setEditingTopicData({
-                  content: topic.content || "",
-                  images,
-                  title: topic.title || "",
-                  topicTags: topic.tags || topic.topicTags || [], // 添加标签数据
-                });
-                setSelectedTopicId(null);
-              }
-            } catch (error) {
-              console.error("加载话题失败:", error);
-            }
-          }}
           originRect={cardRect}
           topicId={selectedTopicId}
-        />
-      )}
-
-      {/* 编辑对话框 */}
-      {!!editingTopicId && !!editingTopicData && (
-        <CreatePostModal
-          editMode
-          initialData={editingTopicData}
-          isOpen={!!editingTopicId}
-          onClose={() => {
-            setEditingTopicId(null);
-            setEditingTopicData(null);
-          }}
-          onSubmit={async (postData: any) => {
-            try {
-              // 使用 compareObjects 只传递变动的字段
-              const { compareObjects } = await import("@iceywu/utils");
-
-              // 构建原始数据（用于对比）
-              const originalData = {
-                content: editingTopicData.content,
-                file_sec_uids:
-                  editingTopicData.images?.map((img) => img.sec_uid) || [],
-                tags:
-                  editingTopicData.topicTags?.map((tag) =>
-                    "tag" in tag ? tag.tag.title : tag.title
-                  ) || [],
-                title: editingTopicData.title,
-              };
-
-              // 对比变化
-              const changes = compareObjects(originalData, postData);
-
-              // 如果没有变化，直接关闭
-              if (Object.keys(changes).length === 0) {
-                console.log("没有变化，无需更新");
-                return;
-              }
-
-              console.log("🔄-----变更字段-----", changes);
-
-              const response = await topicsApi.update(editingTopicId, changes);
-
-              if (response.code === 200) {
-                // 刷新相关缓存
-                queryClient.invalidateQueries({
-                  queryKey: ["topic", editingTopicId],
-                });
-                queryClient.invalidateQueries({ queryKey: ["topics"] });
-                fetchNextPage();
-              } else {
-                toast.error(response.message || "更新失败");
-              }
-            } catch (error: any) {
-              console.error("更新话题失败:", error);
-              toast.error(error.message || "更新失败，请重试");
-            }
-          }}
-          topicId={editingTopicId}
         />
       )}
 

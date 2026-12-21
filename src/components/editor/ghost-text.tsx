@@ -11,7 +11,7 @@ export function GhostText({ suggestion }: GhostTextProps) {
     <style>
       {`
         [data-slate-editor="true"] [data-slate-node="text"]:last-child::after {
-          content: "${suggestion.replace(/"/g, '\\"').replace(/\n/g, "\\A")}";
+          content: "${suggestion.replace(/"/gu, '\\"').replace(/\n/gu, "\\A")}";
           color: rgba(156, 163, 175, 0.5);
           pointer-events: none;
           user-select: none;

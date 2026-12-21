@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@life-palette/ui/tailwind.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
@@ -17,10 +18,12 @@
     font-family:
       -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
       "Ubuntu", "Cantarell", sans-serif;
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground h-full w-full;
   }
   html {
     @apply font-sans;
+    /* biome-ignore lint/suspicious/useBaseline: Older browsers fall back to their normal scrollbar gutter. */
+    scrollbar-gutter: stable;
   }
 }
 
@@ -64,12 +67,14 @@
   .glass-effect {
     background: rgba(255, 255, 255, 0.8);
     border: 1px solid rgba(255, 255, 255, 0.2);
+    /* biome-ignore lint/suspicious/useBaseline: Optional visual enhancement; the base color remains usable on older browsers. */
     backdrop-filter: blur(20px);
   }
 
   .glass-dark {
     background: rgba(0, 0, 0, 0.3);
     border: 1px solid rgba(255, 255, 255, 0.1);
+    /* biome-ignore lint/suspicious/useBaseline: Optional visual enhancement; the base color remains usable on older browsers. */
     backdrop-filter: blur(20px);
   }
 
@@ -77,6 +82,7 @@
     -webkit-text-fill-color: transparent;
     background: linear-gradient(135deg, #1e293b, #475569, #1e293b);
     -webkit-background-clip: text;
+    /* biome-ignore lint/suspicious/useBaseline: Optional visual enhancement; the base color remains usable on older browsers. */
     background-clip: text;
   }
 
@@ -84,6 +90,7 @@
     -webkit-text-fill-color: transparent;
     background: linear-gradient(135deg, #3b82f6, #8b5cf6, #06b6d4);
     -webkit-background-clip: text;
+    /* biome-ignore lint/suspicious/useBaseline: Optional visual enhancement; the base color remains usable on older browsers. */
     background-clip: text;
   }
 
@@ -332,16 +339,6 @@
 }
 
 @layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  html {
-    /* 防止弹窗打开时滚动条消失导致页面抖动 */
-    scrollbar-gutter: stable;
-  }
-  body {
-    @apply bg-background text-foreground h-full w-full;
-  }
   #root {
     @apply h-full w-full;
   }
@@ -493,4 +490,34 @@
 
 .dark .rich-text-content pre {
   background-color: #1f2937;
+}
+
+/* Replace the preview's default tint only when a photo provides a BlurHash. */
+.image-preview-container.active:has(> [data-preview-color-scrim]) {
+  isolation: isolate;
+  -webkit-backdrop-filter: none;
+  /* biome-ignore lint/suspicious/useBaseline: Optional visual enhancement; the base color remains usable on older browsers. */
+  backdrop-filter: none;
+}
+
+.image-preview-container.active:has(> [data-preview-color-scrim])
+  > .image-preview-overlay {
+  background: transparent;
+}
+
+.image-preview-container > [data-preview-color-scrim] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #09090b;
+}
+
+[data-preview-color-scrim] > eos-image {
+  --eos-image-radius: 0px;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  opacity: 0.55;
 }

@@ -84,6 +84,7 @@ export default function LivePhotoPlayer({
     }
 
     return () => {
+      viewerRef.current?.destroy();
       // 清理时清空容器
       if (container) {
         container.innerHTML = "";

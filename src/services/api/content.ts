@@ -1,3 +1,5 @@
+import type { MediaLocation } from "@life-palette/ui";
+import type { ImageMarker } from "@/types";
 import { http } from "../http";
 
 // ============ 话题 ============
@@ -13,19 +15,35 @@ export interface TopicParams {
   user_uid?: string;
 }
 
+export interface TopicUpdate {
+  content?: string;
+  content_type?: string;
+  file_sec_uids?: string[];
+  image_locations?: Record<string, MediaLocation | null>;
+  image_markers?: Record<string, ImageMarker[]>;
+  is_pinned?: boolean;
+  tags?: string[];
+  title?: string;
+}
+
 export const topicsApi = {
   create: (data: {
     title?: string;
     content?: string;
     content_type?: string;
     file_sec_uids?: string[];
+    image_markers?: Record<string, ImageMarker[]>;
     tags?: string[];
     is_pinned?: boolean;
   }) => http.post("/topics", data),
   delete: (secUid: string) => http.del(`/topics/${secUid}`),
-  getBySecUid: (secUid: string) => http.get(`/topics/${secUid}`),
+  getBySecUid: (
+    secUid: string,
+    params?: { include_location?: boolean; include_trip_files?: boolean },
+    options?: Pick<RequestInit, "cache" | "signal">
+  ) => http.get(`/topics/${secUid}`, params, options),
   list: (params?: TopicParams) => http.get("/topics", params),
-  update: (secUid: string, data: Record<string, unknown>) =>
+  update: (secUid: string, data: TopicUpdate) =>
     http.put(`/topics/${secUid}`, data),
 };
 

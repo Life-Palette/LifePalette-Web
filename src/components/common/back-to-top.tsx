@@ -47,12 +47,12 @@ export default function BackToTop() {
   return (
     <button
       aria-label="回到顶部"
-      className="group fixed right-6 bottom-24 z-50 rounded-full border border-border bg-background/80 p-3 shadow-lg backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:shadow-xl dark:bg-secondary/80 dark:hover:bg-secondary"
+      className="group border-border bg-background/80 dark:bg-secondary/80 dark:hover:bg-secondary fixed right-6 bottom-24 z-50 rounded-full border p-3 shadow-lg backdrop-blur-sm transition-all duration-300 hover:scale-110 hover:shadow-xl"
       onClick={scrollToTop}
       type="button"
     >
       <ChevronUp
-        className="text-muted-foreground transition-colors group-hover:text-foreground"
+        className="text-muted-foreground group-hover:text-foreground transition-colors"
         size={20}
       />
     </button>

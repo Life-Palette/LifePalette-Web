@@ -19,8 +19,11 @@ export const filesApi = {
     http.get("/files/colors/files", params),
 
   /** 获取文件详情 */
-  getBySecUid: (secUid: string, fields = "all") =>
-    http.get(`/files/${secUid}`, { fields }),
+  getBySecUid: <T = unknown>(
+    secUid: string,
+    fields = "all",
+    options?: Pick<RequestInit, "cache" | "signal">
+  ) => http.get<T>(`/files/${secUid}`, { fields }, options),
 
   /** 获取颜色统计 */
   getColorStats: (params?: { page?: number; page_size?: number }) =>

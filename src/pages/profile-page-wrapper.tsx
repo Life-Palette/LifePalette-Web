@@ -9,7 +9,7 @@ const AuthFallback = () => (
   <div className="flex items-center justify-center py-20">
     <div className="text-center">
       <User className="mx-auto mb-4 text-gray-300" size={48} />
-      <h3 className="mb-2 font-semibold text-gray-600 text-lg">请先登录</h3>
+      <h3 className="mb-2 text-lg font-semibold text-gray-600">请先登录</h3>
       <p className="mb-6 text-gray-500">登录后查看个人中心</p>
     </div>
   </div>

@@ -11,7 +11,8 @@ import type { Value } from "platejs";
 import { Plate, usePlateEditor } from "platejs/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { type AIAction, AIToolbar } from "@/components/editor/ai-toolbar";
+import type { AIAction } from "@/components/editor/ai-toolbar";
+import { AIToolbar } from "@/components/editor/ai-toolbar";
 import { GhostText } from "@/components/editor/ghost-text";
 import { Editor, EditorContainer } from "@/components/editor/ui/editor";
 import { FixedToolbar } from "@/components/editor/ui/fixed-toolbar";
@@ -184,10 +185,10 @@ export function PlateEditor({
   return (
     <Plate editor={editor} onChange={handleEditorChange}>
       <div
-        className="w-full overflow-hidden rounded-xl border-0 bg-secondary/30 transition-all focus-within:bg-background focus-within:ring-2 focus-within:ring-ring/20"
+        className="bg-secondary/30 focus-within:bg-background focus-within:ring-ring/20 w-full overflow-hidden rounded-xl border-0 transition-all focus-within:ring-2"
         ref={editorRef}
       >
-        <FixedToolbar className="flex items-center justify-between gap-1 border-0 border-border border-b bg-transparent px-3 py-2">
+        <FixedToolbar className="border-border flex items-center justify-between gap-1 border-0 border-b bg-transparent px-3 py-2">
           <div className="flex items-center gap-1">
             <MarkToolbarButton nodeType="bold" tooltip="粗体 (⌘+B)">
               <Bold size={16} />
@@ -217,7 +218,7 @@ export function PlateEditor({
 
           {/* AI 补全状态指示 */}
           {!!enableCompletion && !!enableAI && (
-            <div className="flex items-center gap-2 text-gray-500 text-xs">
+            <div className="flex items-center gap-2 text-xs text-gray-500">
               {!!isCompletionLoading && (
                 <div className="flex items-center gap-1">
                   <Sparkles className="h-3 w-3 animate-pulse" />

@@ -1,5 +1,7 @@
-import { type ChangeEvent, useCallback, useState } from "react";
-import Cropper, { type Area } from "react-easy-crop";
+import type { ChangeEvent } from "react";
+import { useCallback, useState } from "react";
+import type { Area } from "react-easy-crop";
+import Cropper from "react-easy-crop";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -146,7 +148,7 @@ export default function AvatarCropDialog({
         </div>
 
         <div className="space-y-2">
-          <label className="font-medium text-sm" htmlFor="avatar-zoom">
+          <label className="text-sm font-medium" htmlFor="avatar-zoom">
             缩放
           </label>
           <input

@@ -7,7 +7,7 @@ import {
 } from "@life-palette/uploader/web";
 import { build } from "vite";
 
-const STORAGE_FAILURE = /503/;
+const STORAGE_FAILURE = /503/u;
 
 const bundle = await build({
   build: {
@@ -19,7 +19,7 @@ const bundle = await build({
     },
     rolldownOptions: {
       external: [
-        "@life-palette/media",
+        "@life-palette/ui",
         "@life-palette/uploader/web",
         "@/config/env",
         "@/services/api",
@@ -83,15 +83,17 @@ function setup({ failUpload = false, exif = { device_make: "camera" } } = {}) {
         },
       },
     },
-    "@life-palette/media": {
-      analyzeMedia: (file, options) => {
+    "@life-palette/ui": {
+      prepareMediaUpload: (source, options) => {
+        const file = options.compress
+          ? new File(["ab"], source.name, { type: source.type })
+          : source;
+        if (options.compress) {
+          assert.equal(options.maxSizeMB, 1);
+        }
         analyzedFiles.push(file);
-        assert.equal(options.colorCount, 5);
-        assert.equal(options.includeRawExif, true);
-        options.onProgress({ percent: 100, stage: "md5" });
-        options.onProgress({ percent: 0, stage: "decode" });
-        options.onProgress({ percent: 100, stage: "analyze" });
-        return {
+        options.onProgress?.({ percent: 30, stage: "analyze" });
+        const metadata = {
           basic: {
             md5: "checksum",
             name: file.name,
@@ -108,14 +110,16 @@ function setup({ failUpload = false, exif = { device_make: "camera" } } = {}) {
               }),
           schema_version: 1,
         };
+        return {
+          compress: Boolean(options.compress),
+          file,
+          maxSizeMB: options.maxSizeMB,
+          metadata,
+          source,
+        };
       },
     },
     "@life-palette/uploader/web": {
-      compressImage: (file, options) => {
-        assert.equal(options.maxSizeMB, 1);
-        options.onProgress(100);
-        return new File(["ab"], file.name, { type: file.type });
-      },
       createUploader: (config) =>
         createUploader({
           ...config,
@@ -180,7 +184,7 @@ test("storage failure propagates without completing a failed upload", async () =
   assert.equal(api.requests.length, 2);
 });
 
-test("compression runs before analysis and initialization uses compressed bytes", async () => {
+test("initialization and storage use the bytes prepared by the shared UI package", async () => {
   const api = setup();
   const progress = [];
   await api.uploadMedia(

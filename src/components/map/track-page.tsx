@@ -411,7 +411,7 @@ const TrackPage: React.FC<TrackPageProps> = ({
               <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border border-slate-200 bg-slate-100">
                 <MapPin className="text-slate-600" size={24} />
               </div>
-              <div className="mb-1 font-bold text-3xl text-slate-700">
+              <div className="mb-1 text-3xl font-bold text-slate-700">
                 {travelStats.total_cities}
               </div>
               <div className="text-muted-foreground text-sm">个城市</div>
@@ -421,7 +421,7 @@ const TrackPage: React.FC<TrackPageProps> = ({
               <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border border-slate-200 bg-slate-100">
                 <Camera className="text-slate-600" size={24} />
               </div>
-              <div className="mb-1 font-bold text-3xl text-slate-700">
+              <div className="mb-1 text-3xl font-bold text-slate-700">
                 {travelStats.total_photos}
               </div>
               <div className="text-muted-foreground text-sm">张照片</div>
@@ -431,7 +431,7 @@ const TrackPage: React.FC<TrackPageProps> = ({
               <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl border border-slate-200 bg-slate-100">
                 <Globe className="text-slate-600" size={24} />
               </div>
-              <div className="mb-1 font-bold text-3xl text-slate-700">
+              <div className="mb-1 text-3xl font-bold text-slate-700">
                 {[...new Set(citiesData.map((c) => c.country))].length}
               </div>
               <div className="text-muted-foreground text-sm">个国家</div>
@@ -449,7 +449,7 @@ const TrackPage: React.FC<TrackPageProps> = ({
                 <MapIcon className="text-slate-600" size={20} />
                 足迹地图
               </CardTitle>
-              <p className="mt-1 text-muted-foreground text-sm">
+              <p className="text-muted-foreground mt-1 text-sm">
                 探索 {citiesWithCoords.length} 个城市的足迹
               </p>
             </div>
@@ -478,7 +478,7 @@ const TrackPage: React.FC<TrackPageProps> = ({
                   </Button>
                 </>
               )}
-              <div className="flex items-center rounded-lg bg-muted p-1">
+              <div className="bg-muted flex items-center rounded-lg p-1">
                 <Button
                   className="h-8"
                   onClick={handleGridView}
@@ -505,7 +505,7 @@ const TrackPage: React.FC<TrackPageProps> = ({
             {/* 搜索框 */}
             <div className="relative min-w-[200px] flex-1">
               <Search
-                className="absolute top-1/2 left-3 -translate-y-1/2 transform text-muted-foreground"
+                className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2 transform"
                 size={16}
               />
               <Input
@@ -518,7 +518,7 @@ const TrackPage: React.FC<TrackPageProps> = ({
 
             {/* 国家过滤 */}
             <select
-              className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+              className="border-input bg-background rounded-md border px-3 py-2 text-sm"
               onChange={handleCountryChange}
               value={countryFilter}
             >
@@ -532,7 +532,7 @@ const TrackPage: React.FC<TrackPageProps> = ({
 
             {/* 排序控制 */}
             <select
-              className="rounded-md border border-input bg-background px-3 py-2 text-sm"
+              className="border-input bg-background rounded-md border px-3 py-2 text-sm"
               onChange={handleSortChange}
               value={sortBy}
             >
@@ -571,7 +571,7 @@ const TrackPage: React.FC<TrackPageProps> = ({
                             {getCityFlag(city.country)}
                           </div>
                           <div>
-                            <h4 className="font-bold text-foreground text-lg transition-colors group-hover:text-slate-700">
+                            <h4 className="text-foreground text-lg font-bold transition-colors group-hover:text-slate-700">
                               {city.city}
                             </h4>
                             <p className="text-muted-foreground text-sm">
@@ -607,19 +607,19 @@ const TrackPage: React.FC<TrackPageProps> = ({
           {/* 空状态 */}
           {citiesWithCoords.length === 0 && (
             <div className="py-16 text-center">
-              <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-muted">
+              <div className="bg-muted mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full">
                 {searchQuery || countryFilter ? (
                   <Search className="text-muted-foreground" size={24} />
                 ) : (
                   <MapPin className="text-muted-foreground" size={24} />
                 )}
               </div>
-              <h3 className="mb-2 font-semibold text-lg">
+              <h3 className="mb-2 text-lg font-semibold">
                 {searchQuery || countryFilter
                   ? "没有找到匹配的城市"
                   : "还没有访问过任何城市"}
               </h3>
-              <p className="mb-4 text-muted-foreground">
+              <p className="text-muted-foreground mb-4">
                 {searchQuery || countryFilter
                   ? "尝试调整搜索条件或过滤器"
                   : "开始拍摄带有GPS信息的照片来记录你的足迹"}
@@ -649,8 +649,8 @@ const TrackPage: React.FC<TrackPageProps> = ({
                 {selectedCity ? getCityFlag(selectedCity.country) : null}
               </span>
               <div>
-                <div className="font-bold text-xl">{selectedCity?.city}</div>
-                <div className="font-normal text-muted-foreground text-sm">
+                <div className="text-xl font-bold">{selectedCity?.city}</div>
+                <div className="text-muted-foreground text-sm font-normal">
                   {selectedCity?.country}
                 </div>
               </div>
@@ -661,8 +661,8 @@ const TrackPage: React.FC<TrackPageProps> = ({
             <div className="space-y-6">
               {/* 统计信息 */}
               <div className="grid grid-cols-1 gap-4">
-                <div className="rounded-lg bg-muted p-4 text-center">
-                  <div className="mb-1 font-bold text-2xl">
+                <div className="bg-muted rounded-lg p-4 text-center">
+                  <div className="mb-1 text-2xl font-bold">
                     {selectedCity.photo_count}
                   </div>
                   <div className="text-muted-foreground text-xs">张照片</div>

@@ -1,5 +1,6 @@
 import DOMPurify from "dompurify";
-import { createElement, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { createElement } from "react";
 
 interface RichTextContentProps {
   className?: string;

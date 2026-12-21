@@ -22,7 +22,7 @@ export function LinkElement({
     <a
       {...linkProps}
       className={cn(
-        "cursor-pointer font-medium text-primary underline decoration-primary underline-offset-4",
+        "text-primary decoration-primary cursor-pointer font-medium underline underline-offset-4",
         className
       )}
       {...restProps}

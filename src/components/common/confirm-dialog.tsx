@@ -60,12 +60,12 @@ export default function ConfirmDialog({
       <AlertDialogPrimitive.Portal>
         <AlertDialogPrimitive.Overlay
           className={cn(
-            "data-open:fade-in-0 data-closed:fade-out-0 fixed inset-0 z-[70] bg-black/10 duration-100 data-closed:animate-out data-open:animate-in supports-backdrop-filter:backdrop-blur-xs"
+            "data-open:fade-in-0 data-closed:fade-out-0 data-closed:animate-out data-open:animate-in fixed inset-0 z-[70] bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs"
           )}
         />
         <AlertDialogPrimitive.Content
           className={cn(
-            "group/alert-dialog-content data-open:fade-in-0 data-open:zoom-in-95 data-closed:fade-out-0 data-closed:zoom-out-95 fixed top-1/2 left-1/2 z-[70] grid w-full max-w-xs -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-popover-foreground outline-none ring-1 ring-foreground/10 duration-100 data-closed:animate-out data-open:animate-in sm:max-w-sm"
+            "group/alert-dialog-content data-open:fade-in-0 data-open:zoom-in-95 data-closed:fade-out-0 data-closed:zoom-out-95 bg-popover text-popover-foreground ring-foreground/10 data-closed:animate-out data-open:animate-in fixed top-1/2 left-1/2 z-[70] grid w-full max-w-xs -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl p-4 ring-1 duration-100 outline-none sm:max-w-sm"
           )}
           data-size="default"
         >
@@ -82,7 +82,7 @@ export default function ConfirmDialog({
             <AlertDialogAction
               className={
                 variant === "destructive"
-                  ? "bg-destructive text-white hover:bg-destructive/90"
+                  ? "bg-destructive hover:bg-destructive/90 text-white"
                   : ""
               }
               disabled={loading}

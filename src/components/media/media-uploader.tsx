@@ -1,7 +1,7 @@
+import type { DragEndEvent } from "@dnd-kit/core";
 import {
   closestCenter,
   DndContext,
-  type DragEndEvent,
   KeyboardSensor,
   PointerSensor,
   useSensor,
@@ -15,6 +15,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { registerComponents } from "@eosjs/ui";
 import { LivePhotoViewer } from "live-photo";
 import { GripVertical, Image, MapPin, Video, X } from "lucide-react";
 import React, { useCallback, useRef, useState } from "react";
@@ -26,6 +27,8 @@ import { extractGPSFromImage } from "@/utils/upload/gps-extractor";
 import { isValidUploadLocation } from "@/utils/upload/location";
 
 // 统一的 MediaItem 类型定义
+registerComponents();
+
 type MediaItemType = "existing" | "new";
 
 interface BaseMediaItem {
@@ -184,12 +187,13 @@ function UnifiedSortableMediaItem({
     );
   } else if (imageUrl) {
     mediaPreview = (
-      <img
-        alt={item.type === "existing" ? item.data.name : ""}
-        className="h-full w-full object-cover"
-        height={120}
+      <eos-image
+        alt={item.type === "existing" ? item.data.name : item.data.file.name}
+        className="block h-full w-full"
+        object-fit="cover"
+        show-delay={0}
         src={imageUrl}
-        width={120}
+        style={{ "--eos-image-radius": "0px" } as React.CSSProperties}
       />
     );
   }
@@ -207,14 +211,14 @@ function UnifiedSortableMediaItem({
       <div
         {...attributes}
         {...listeners}
-        className="absolute top-2 left-2 cursor-grab rounded bg-black/50 p-1 opacity-0 transition-opacity active:cursor-grabbing group-hover:opacity-100"
+        className="absolute top-2 left-2 cursor-grab rounded bg-black/50 p-1 opacity-0 transition-opacity group-hover:opacity-100 active:cursor-grabbing"
       >
         <GripVertical className="text-white" size={16} />
       </div>
 
       {/* 删除按钮 */}
       <button
-        className="absolute top-2 right-2 rounded-full bg-black/50 p-1 opacity-0 transition-opacity hover:bg-black/70 group-hover:opacity-100"
+        className="absolute top-2 right-2 rounded-full bg-black/50 p-1 opacity-0 transition-opacity group-hover:opacity-100 hover:bg-black/70"
         onClick={removeItem}
         type="button"
       >
@@ -241,13 +245,13 @@ function UnifiedSortableMediaItem({
           </button>
         ) : (
           <button
-            className="flex items-center gap-1 rounded bg-black/50 px-2 py-1 opacity-0 backdrop-blur-sm transition-colors hover:bg-black/70 group-hover:opacity-100"
+            className="flex items-center gap-1 rounded bg-black/50 px-2 py-1 opacity-0 backdrop-blur-sm transition-colors group-hover:opacity-100 hover:bg-black/70"
             onClick={openLocationPicker}
             title="添加地理位置"
             type="button"
           >
             <MapPin className="text-white/70" size={12} />
-            <span className="text-white/70 text-xs">添加位置</span>
+            <span className="text-xs text-white/70">添加位置</span>
           </button>
         )}
       </div>
@@ -498,7 +502,7 @@ export function MediaUploader({
   return (
     <div className="space-y-4">
       <div>
-        <div className="font-medium text-gray-700 text-sm">
+        <div className="text-sm font-medium text-gray-700">
           图片/视频（可选）
         </div>
       </div>
@@ -522,7 +526,7 @@ export function MediaUploader({
           <div className="mx-auto mb-1 flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 transition-colors group-hover:bg-gray-200">
             <Image className="text-gray-400" size={14} />
           </div>
-          <p className="text-gray-600 text-xs">点击或拖拽上传图片/视频</p>
+          <p className="text-xs text-gray-600">点击或拖拽上传图片/视频</p>
         </label>
         <input
           accept="image/*,video/*"
@@ -564,7 +568,7 @@ export function MediaUploader({
           </div>
 
           {/* 地理位置说明 */}
-          <div className="mt-2 flex items-start gap-2 text-gray-500 text-xs">
+          <div className="mt-2 flex items-start gap-2 text-xs text-gray-500">
             <p>
               <MapPin className="mx-0.5 -mt-0.5 inline" size={12} />
               表示该图片已添加地理位置信息，点击可进行修改；如果图片没有添加地理位置信息，

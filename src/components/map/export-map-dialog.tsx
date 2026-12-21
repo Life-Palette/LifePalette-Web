@@ -343,11 +343,11 @@ const ExportMapDialog: React.FC<ExportMapDialogProps> = ({
           {/* 左侧：配置选项 */}
           <div className="flex min-w-0 flex-col space-y-3">
             <div>
-              <div className="mb-2 block font-medium text-sm">尺寸设置</div>
+              <div className="mb-2 block text-sm font-medium">尺寸设置</div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label
-                    className="mb-1 block text-muted-foreground text-xs"
+                    className="text-muted-foreground mb-1 block text-xs"
                     htmlFor="export-width"
                   >
                     宽度 (px)
@@ -362,7 +362,7 @@ const ExportMapDialog: React.FC<ExportMapDialogProps> = ({
                 </div>
                 <div>
                   <label
-                    className="mb-1 block text-muted-foreground text-xs"
+                    className="text-muted-foreground mb-1 block text-xs"
                     htmlFor="export-height"
                   >
                     高度 (px)
@@ -379,18 +379,18 @@ const ExportMapDialog: React.FC<ExportMapDialogProps> = ({
             </div>
 
             <div>
-              <div className="mb-2 block font-medium text-sm">当前视图</div>
+              <div className="mb-2 block text-sm font-medium">当前视图</div>
               <div className="space-y-2">
-                <div className="rounded-lg bg-muted p-3">
-                  <div className="mb-1 text-muted-foreground text-xs">
+                <div className="bg-muted rounded-lg p-3">
+                  <div className="text-muted-foreground mb-1 text-xs">
                     缩放级别
                   </div>
                   <div className="font-mono text-sm">
                     {displayView.zoom.toFixed(2)}
                   </div>
                 </div>
-                <div className="rounded-lg bg-muted p-3">
-                  <div className="mb-1 text-muted-foreground text-xs">
+                <div className="bg-muted rounded-lg p-3">
+                  <div className="text-muted-foreground mb-1 text-xs">
                     中心坐标
                   </div>
                   <div className="font-mono text-sm">
@@ -399,13 +399,13 @@ const ExportMapDialog: React.FC<ExportMapDialogProps> = ({
                   </div>
                 </div>
               </div>
-              <p className="mt-2 text-muted-foreground text-xs">
+              <p className="text-muted-foreground mt-2 text-xs">
                 💡 在右侧地图上拖动和缩放来调整视图
               </p>
             </div>
 
             <div>
-              <div className="mb-2 block font-medium text-sm">水印设置</div>
+              <div className="mb-2 block text-sm font-medium">水印设置</div>
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <input
@@ -460,7 +460,7 @@ const ExportMapDialog: React.FC<ExportMapDialogProps> = ({
           {/* 右侧：预览 */}
           <div className="flex min-w-0 flex-col space-y-2">
             <div className="flex items-center justify-between">
-              <div className="block font-medium text-sm">
+              <div className="block text-sm font-medium">
                 {showPreview ? "最终效果预览" : "地图视图调整"}
               </div>
               <span className="text-muted-foreground text-xs">
@@ -470,7 +470,7 @@ const ExportMapDialog: React.FC<ExportMapDialogProps> = ({
 
             {showPreview && previewImage ? (
               /* 预览模式：显示实际生成的图片 */
-              <div className="flex min-h-80 flex-1 items-center justify-center overflow-auto rounded-lg border bg-muted/30 p-4">
+              <div className="bg-muted/30 flex min-h-80 flex-1 items-center justify-center overflow-auto rounded-lg border p-4">
                 <img
                   alt="地图预览"
                   className="max-h-full max-w-full rounded-lg shadow-2xl"

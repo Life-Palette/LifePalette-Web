@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { queryKeys } from "@/constants/query-keys";
 import { adaptPage, topicsApi, usersApi } from "@/services/api";
+import type { TopicUpdate } from "@/services/api/content";
+import type { ImageMarker } from "@/types";
 import { transformTopic } from "@/utils/transformers";
 import { useInfiniteList } from "./use-infinite-list";
 
@@ -90,6 +92,7 @@ export const useCreateTopic = () => {
       content_type?: string;
       tags?: string[];
       file_sec_uids?: string[];
+      image_markers?: Record<string, ImageMarker[]>;
     }) => {
       const res = await topicsApi.create(data);
       return transformTopic(res.result);
@@ -102,6 +105,24 @@ export const useCreateTopic = () => {
   });
 };
 
+export const useTopicForEdit = (secUid: string, enabled: boolean) =>
+  useQuery({
+    enabled: enabled && !!secUid,
+    queryFn: async () => {
+      const res = await topicsApi.getBySecUid(secUid, {
+        include_location: true,
+        include_trip_files: true,
+      });
+      if (!res.result) {
+        throw new Error("找不到这条动态");
+      }
+      return transformTopic({ ...res.result, content_preview: undefined });
+    },
+    queryKey: [...queryKeys.topics.detail(secUid), "edit"],
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
+
 /** 更新话题 */
 export const useUpdateTopic = () => {
   const qc = useQueryClient();
@@ -109,12 +130,20 @@ export const useUpdateTopic = () => {
     mutationFn: async ({
       secUid,
       ...data
-    }: { secUid: string } & Record<string, unknown>) => {
+    }: { secUid: string } & TopicUpdate) => {
       const res = await topicsApi.update(secUid, data);
       return transformTopic(res.result);
     },
-    onSuccess: () => {
+    onSuccess: (_, { image_locations, image_markers }) => {
       qc.invalidateQueries({ queryKey: queryKeys.topics.all });
+      qc.invalidateQueries({ queryKey: queryKeys.likes.all });
+      qc.invalidateQueries({ queryKey: queryKeys.collections.all });
+      if (
+        Object.keys(image_locations ?? {}).length ||
+        Object.keys(image_markers ?? {}).length
+      ) {
+        qc.invalidateQueries({ queryKey: queryKeys.files.all });
+      }
       toast.success("更新成功");
     },
   });

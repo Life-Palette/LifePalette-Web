@@ -24,8 +24,8 @@ function StatCard({
   return (
     <div
       className={cn(
-        "group relative overflow-hidden rounded-2xl border border-border/30 bg-gradient-to-br from-background/80 to-background/40 p-5 backdrop-blur-md transition-all duration-500",
-        "hover:-translate-y-0.5 hover:border-border/50 hover:shadow-black/5 hover:shadow-xl"
+        "group border-border/30 from-background/80 to-background/40 relative overflow-hidden rounded-2xl border bg-gradient-to-br p-5 backdrop-blur-md transition-all duration-500",
+        "hover:border-border/50 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/5"
       )}
       style={{ animationDelay: `${delay}ms` }}
     >
@@ -47,10 +47,10 @@ function StatCard({
           <Icon className="h-6 w-6 text-white" />
         </div>
         <div>
-          <p className="font-bold text-3xl tracking-tight">
+          <p className="text-3xl font-bold tracking-tight">
             {value.toLocaleString()}
           </p>
-          <p className="mt-0.5 text-muted-foreground text-sm">{label}</p>
+          <p className="text-muted-foreground mt-0.5 text-sm">{label}</p>
         </div>
       </div>
 

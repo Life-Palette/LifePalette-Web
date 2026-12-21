@@ -18,7 +18,7 @@ export default function ChatMessage({ message, isMine }: ChatMessageProps) {
       case "TEXT":
         return (
           <div className="rounded-2xl bg-white px-4 py-2 shadow-sm dark:bg-neutral-800">
-            <p className="whitespace-pre-wrap break-words text-neutral-900 text-sm dark:text-white">
+            <p className="text-sm break-words whitespace-pre-wrap text-neutral-900 dark:text-white">
               {message.content}
             </p>
           </div>
@@ -82,11 +82,11 @@ export default function ChatMessage({ message, isMine }: ChatMessageProps) {
               </svg>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate font-medium text-neutral-900 text-sm dark:text-white">
+              <p className="truncate text-sm font-medium text-neutral-900 dark:text-white">
                 {fileInfo.name}
               </p>
               {!!fileInfo.size && (
-                <p className="text-neutral-500 text-xs dark:text-neutral-400">
+                <p className="text-xs text-neutral-500 dark:text-neutral-400">
                   {(fileInfo.size / 1024).toFixed(1)} KB
                 </p>
               )}
@@ -125,7 +125,7 @@ export default function ChatMessage({ message, isMine }: ChatMessageProps) {
           />
         ) : (
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-200 dark:bg-neutral-700">
-            <span className="font-semibold text-neutral-600 text-sm dark:text-neutral-300">
+            <span className="text-sm font-semibold text-neutral-600 dark:text-neutral-300">
               {message.user.name.charAt(0)}
             </span>
           </div>
@@ -137,14 +137,14 @@ export default function ChatMessage({ message, isMine }: ChatMessageProps) {
         className={`flex max-w-[70%] flex-col gap-1 ${isMine ? "items-end" : "items-start"}`}
       >
         {!isMine && (
-          <span className="px-2 text-neutral-500 text-xs dark:text-neutral-400">
+          <span className="px-2 text-xs text-neutral-500 dark:text-neutral-400">
             {message.user.name}
           </span>
         )}
         <div className={isMine ? "rounded-2xl bg-blue-500" : ""}>
           {isMine && message.type === "TEXT" ? (
             <div className="rounded-2xl bg-blue-500 px-4 py-2">
-              <p className="whitespace-pre-wrap break-words text-sm text-white">
+              <p className="text-sm break-words whitespace-pre-wrap text-white">
                 {message.content}
               </p>
             </div>
@@ -152,7 +152,7 @@ export default function ChatMessage({ message, isMine }: ChatMessageProps) {
             renderContent()
           )}
         </div>
-        <span className="px-2 text-neutral-400 text-xs dark:text-neutral-500">
+        <span className="px-2 text-xs text-neutral-400 dark:text-neutral-500">
           {formatDistanceToNow(new Date(message.createdAt))}
         </span>
       </div>

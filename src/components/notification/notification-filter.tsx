@@ -30,7 +30,7 @@ export default function NotificationFilter({
   );
 
   return (
-    <div className="border-border border-b bg-background px-4 py-3">
+    <div className="border-border bg-background border-b px-4 py-3">
       <div className="flex flex-wrap gap-2">
         {FILTER_OPTIONS.map((option) => {
           const isActive = activeType === option.value;
@@ -40,7 +40,7 @@ export default function NotificationFilter({
             <Button
               className={`relative rounded-full px-4 py-2 text-sm transition-all ${
                 isActive
-                  ? "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90"
+                  ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
                   : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
               }`}
               key={option.value}

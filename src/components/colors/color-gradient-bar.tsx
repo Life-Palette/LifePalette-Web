@@ -1,7 +1,9 @@
-import { type MouseEvent, useCallback } from "react";
+import type { MouseEvent } from "react";
+import { useCallback } from "react";
 
 import { cn } from "@/lib/utils";
-import { type ColorItem, getLuminance } from "./types";
+import type { ColorItem } from "./types";
+import { getLuminance } from "./types";
 
 interface ColorGradientBarProps {
   colors: ColorItem[];
@@ -33,12 +35,12 @@ export default function ColorGradientBar({
     <div className="group mb-10">
       {/* 标题 */}
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-medium text-muted-foreground text-sm">色彩光谱</h3>
+        <h3 className="text-muted-foreground text-sm font-medium">色彩光谱</h3>
         <span className="text-muted-foreground/60 text-xs">点击探索颜色</span>
       </div>
 
       {/* 渐变条容器 */}
-      <div className="relative overflow-hidden rounded-2xl shadow-black/10 shadow-xl ring-1 ring-white/10">
+      <div className="relative overflow-hidden rounded-2xl shadow-xl ring-1 shadow-black/10 ring-white/10">
         {/* 主渐变条 */}
         <div className="flex h-20">
           {colors.slice(0, 24).map((color, index) => {
@@ -66,7 +68,7 @@ export default function ColorGradientBar({
                     textColor
                   )}
                 >
-                  <span className="font-bold font-mono text-xs tracking-wide">
+                  <span className="font-mono text-xs font-bold tracking-wide">
                     {color.hex.toUpperCase()}
                   </span>
                   <span className="mt-0.5 text-[10px] opacity-80">

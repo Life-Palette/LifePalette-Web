@@ -12,7 +12,7 @@ export default function ColorPaletteSkeleton({
       <div className="space-y-3">
         {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
           <div
-            className="flex items-center gap-4 rounded-xl border border-border/50 p-3"
+            className="border-border/50 flex items-center gap-4 rounded-xl border p-3"
             key={i}
           >
             <Skeleton className="h-12 w-12 rounded-lg" />

@@ -10,6 +10,7 @@ interface ErrorBoundaryProps {
   fallback?: React.ReactNode;
 }
 
+// biome-ignore lint/style/useReactFunctionComponents: React error boundaries require a class lifecycle.
 class ErrorBoundary extends React.Component<
   ErrorBoundaryProps,
   ErrorBoundaryState
@@ -21,10 +22,6 @@ class ErrorBoundary extends React.Component<
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return { error, hasError: true };
-  }
-
-  componentDidCatch(_error: Error, _errorInfo: React.ErrorInfo) {
-    // Intentionally left blank: can be hooked to logging/reporting service
   }
 
   handleRetry = () => {
@@ -41,7 +38,7 @@ class ErrorBoundary extends React.Component<
         <div className="flex items-center justify-center rounded-lg border border-red-200 bg-red-50 p-8">
           <div className="text-center">
             <div className="mb-2 text-red-600">⚠️ 出现错误</div>
-            <p className="mb-4 text-gray-600 text-sm">
+            <p className="mb-4 text-sm text-gray-600">
               {this.state.error?.message || "未知错误"}
             </p>
             <button

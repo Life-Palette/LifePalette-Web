@@ -37,7 +37,7 @@ interface TocItem {
 
 // 从 Markdown 内容中提取标题
 function extractHeadings(content: string): TocItem[] {
-  const headingRegex = /^(#{1,4})\s+(.+)$/gm;
+  const headingRegex = /^(?<hashes>#{1,4})\s+(?<heading>.+)$/gmu;
   const headings: TocItem[] = [];
   let match: RegExpExecArray | null;
 
@@ -47,9 +47,9 @@ function extractHeadings(content: string): TocItem[] {
     // 生成 ID：移除 emoji 和特殊字符，转为小写
     const id = text
       .replace(/[\u{1F600}-\u{1F64F}]/gu, "") // 移除 emoji
-      .replace(/[^\w\u4e00-\u9fa5\s-]/g, "") // 保留中文、字母、数字
+      .replace(/[^\w\u4e00-\u9fa5\s-]/gu, "") // 保留中文、字母、数字
       .trim()
-      .replace(/\s+/g, "-")
+      .replace(/\s+/gu, "-")
       .toLowerCase();
 
     if (text && level <= 4) {
@@ -68,7 +68,7 @@ function TableOfContents({
   activeId: string;
 }) {
   const handleClick = (id: string) => {
-    const element = document.getElementById(id);
+    const element = document.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
     if (element) {
       element.scrollIntoView({ behavior: "smooth", block: "start" });
       // 更新 URL hash，方便分享
@@ -82,7 +82,7 @@ function TableOfContents({
 
   return (
     <nav className="space-y-1">
-      <div className="mb-3 flex items-center gap-2 font-medium text-foreground text-sm">
+      <div className="text-foreground mb-3 flex items-center gap-2 text-sm font-medium">
         <List className="h-4 w-4" />
         <span>目录</span>
       </div>
@@ -92,18 +92,18 @@ function TableOfContents({
           return (
             <div key={heading.id}>
               {!!isNewSection && (
-                <div className="my-4 border-border/40 border-t" />
+                <div className="border-border/40 my-4 border-t" />
               )}
               <button
                 className={cn(
                   "block w-full rounded px-2 py-1.5 text-left transition-colors",
                   // 层级缩进
                   heading.level === 1 &&
-                    "mt-3 mb-1 font-semibold text-foreground",
+                    "text-foreground mt-3 mb-1 font-semibold",
                   heading.level === 2 && "pl-4 font-medium",
-                  heading.level === 3 && "pl-7 text-muted-foreground",
+                  heading.level === 3 && "text-muted-foreground pl-7",
                   heading.level === 4 &&
-                    "pl-10 text-[13px] text-muted-foreground/80",
+                    "text-muted-foreground/80 pl-10 text-[13px]",
                   // 激活状态
                   activeId === heading.id
                     ? "bg-primary/5 text-primary"
@@ -219,7 +219,9 @@ function ChangelogDetailPage() {
     let attempts = 0;
     const maxAttempts = 20;
     const checkElement = () => {
-      const element = document.getElementById(decodedHash);
+      const element = document.querySelector<HTMLElement>(
+        `#${CSS.escape(decodedHash)}`
+      );
       if (element) {
         element.scrollIntoView({ behavior: "smooth", block: "start" });
         setActiveId(decodedHash);
@@ -236,7 +238,7 @@ function ChangelogDetailPage() {
   useEffect(() => {
     const handleScroll = () => {
       const headingElements = headings
-        .map((h) => document.getElementById(h.id))
+        .map((h) => document.querySelector<HTMLElement>(`#${CSS.escape(h.id)}`))
         .filter(Boolean) as HTMLElement[];
 
       for (let i = headingElements.length - 1; i >= 0; i -= 1) {
@@ -280,7 +282,7 @@ function ChangelogDetailPage() {
   // 加载状态
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="bg-background flex min-h-screen items-center justify-center">
         <LoadingSpinner size="lg" text="加载中..." />
       </div>
     );
@@ -289,12 +291,12 @@ function ChangelogDetailPage() {
   // 错误状态
   if (error || !changelog) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
+      <div className="bg-background flex min-h-screen flex-col items-center justify-center px-4">
         <div className="text-center">
-          <h2 className="mb-2 font-semibold text-2xl text-foreground">
+          <h2 className="text-foreground mb-2 text-2xl font-semibold">
             未找到该版本
           </h2>
-          <p className="mb-6 text-muted-foreground">
+          <p className="text-muted-foreground mb-6">
             版本 {version} 不存在或已被删除
           </p>
           <Link to="/changelog">
@@ -311,9 +313,9 @@ function ChangelogDetailPage() {
   const config = typeConfig[changelog.type] || typeConfig.feature;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="bg-background min-h-screen">
       {/* 顶部导航 */}
-      <header className="sticky top-0 z-10 border-border border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="border-border bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-10 border-b backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <Link to="/changelog">
             <Button className="gap-2" size="sm" variant="ghost">
@@ -349,7 +351,7 @@ function ChangelogDetailPage() {
               )}
             >
               <div className="mb-4 flex flex-wrap items-center gap-3">
-                <h1 className="font-bold font-mono text-3xl text-foreground sm:text-4xl">
+                <h1 className="text-foreground font-mono text-3xl font-bold sm:text-4xl">
                   {changelog.version}
                 </h1>
                 <Badge
@@ -364,12 +366,12 @@ function ChangelogDetailPage() {
                 </Badge>
               </div>
 
-              <h2 className="mb-4 font-medium text-foreground text-xl sm:text-2xl">
+              <h2 className="text-foreground mb-4 text-xl font-medium sm:text-2xl">
                 {changelog.title}
               </h2>
 
               {!!changelog.publishedAt && (
-                <div className="flex items-center gap-2 text-muted-foreground">
+                <div className="text-muted-foreground flex items-center gap-2">
                   <Calendar className="h-4 w-4" />
                   <span>发布于 {formatDate(changelog.publishedAt)}</span>
                 </div>
@@ -393,15 +395,15 @@ function ChangelogDetailPage() {
                   params={{ version: prevLog.version }}
                   to="/changelog/$version"
                 >
-                  <Card className="h-full p-4 transition-colors hover:bg-muted/50">
-                    <div className="mb-1 flex items-center gap-2 text-muted-foreground text-sm">
+                  <Card className="hover:bg-muted/50 h-full p-4 transition-colors">
+                    <div className="text-muted-foreground mb-1 flex items-center gap-2 text-sm">
                       <ChevronLeft className="h-4 w-4" />
                       <span>上一版本</span>
                     </div>
-                    <div className="font-mono font-semibold text-foreground transition-colors group-hover:text-primary">
+                    <div className="text-foreground group-hover:text-primary font-mono font-semibold transition-colors">
                       {prevLog.version}
                     </div>
-                    <div className="mt-1 line-clamp-1 text-muted-foreground text-sm">
+                    <div className="text-muted-foreground mt-1 line-clamp-1 text-sm">
                       {prevLog.title}
                     </div>
                   </Card>
@@ -416,15 +418,15 @@ function ChangelogDetailPage() {
                   params={{ version: nextLog.version }}
                   to="/changelog/$version"
                 >
-                  <Card className="h-full p-4 text-right transition-colors hover:bg-muted/50">
-                    <div className="mb-1 flex items-center justify-end gap-2 text-muted-foreground text-sm">
+                  <Card className="hover:bg-muted/50 h-full p-4 text-right transition-colors">
+                    <div className="text-muted-foreground mb-1 flex items-center justify-end gap-2 text-sm">
                       <span>下一版本</span>
                       <ChevronRight className="h-4 w-4" />
                     </div>
-                    <div className="font-mono font-semibold text-foreground transition-colors group-hover:text-primary">
+                    <div className="text-foreground group-hover:text-primary font-mono font-semibold transition-colors">
                       {nextLog.version}
                     </div>
-                    <div className="mt-1 line-clamp-1 text-muted-foreground text-sm">
+                    <div className="text-muted-foreground mt-1 line-clamp-1 text-sm">
                       {nextLog.title}
                     </div>
                   </Card>

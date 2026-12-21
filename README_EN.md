@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./public/logo.jpg" alt="LifePalette Logo" width="120" height="120" style="border-radius: 20px;" />
+<img src="./public/logo.jpg" alt="LifePalette Logo" width="120" height="120" style="border-radius: 20px;">
 
 # LifePalette
 
@@ -31,13 +31,13 @@ Life is a canvas, and you are the only artist.
 
 ## Features at a Glance
 
-| Feature | Highlights |
-|---------|------------|
-| **Color Gallery** | Smart color extraction, color wheel, browse by color |
+| Feature            | Highlights                                                 |
+| ------------------ | ---------------------------------------------------------- |
+| **Color Gallery**  | Smart color extraction, color wheel, browse by color       |
 | **Posts & Topics** | Rich text editing, multimedia support, social interactions |
-| **Map & Track** | Auto-location, smart clustering, poster export |
-| **AI Assistant** | Smart continuation, text polishing, inspiration |
-| **Personal Space** | Customization, statistics, QR login |
+| **Map & Track**    | Auto-location, smart clustering, poster export             |
+| **AI Assistant**   | Smart continuation, text polishing, inspiration            |
+| **Personal Space** | Customization, statistics, QR login                        |
 
 ---
 
@@ -110,27 +110,57 @@ Life is a canvas, and you are the only artist.
 <table>
   <tr>
     <td align="center" width="96">
-      <img src="https://skillicons.dev/icons?i=react" width="48" height="48" alt="React" />
+      <img
+        src="https://skillicons.dev/icons?i=react"
+        width="48"
+        height="48"
+        alt="React"
+      >
       <br>React
     </td>
     <td align="center" width="96">
-      <img src="https://skillicons.dev/icons?i=ts" width="48" height="48" alt="TypeScript" />
+      <img
+        src="https://skillicons.dev/icons?i=ts"
+        width="48"
+        height="48"
+        alt="TypeScript"
+      >
       <br>TypeScript
     </td>
     <td align="center" width="96">
-      <img src="https://skillicons.dev/icons?i=vite" width="48" height="48" alt="Vite" />
+      <img
+        src="https://skillicons.dev/icons?i=vite"
+        width="48"
+        height="48"
+        alt="Vite"
+      >
       <br>Vite
     </td>
     <td align="center" width="96">
-      <img src="https://skillicons.dev/icons?i=tailwind" width="48" height="48" alt="TailwindCSS" />
+      <img
+        src="https://skillicons.dev/icons?i=tailwind"
+        width="48"
+        height="48"
+        alt="TailwindCSS"
+      >
       <br>TailwindCSS
     </td>
     <td align="center" width="96">
-      <img src="https://avatars.githubusercontent.com/u/72518640?s=200&v=4" width="48" height="48" alt="TanStack" />
+      <img
+        src="https://avatars.githubusercontent.com/u/72518640?s=200&v=4"
+        width="48"
+        height="48"
+        alt="TanStack"
+      >
       <br>TanStack
     </td>
     <td align="center" width="96">
-      <img src="https://avatars.githubusercontent.com/u/75042455?s=200&v=4" width="48" height="48" alt="Radix UI" />
+      <img
+        src="https://avatars.githubusercontent.com/u/75042455?s=200&v=4"
+        width="48"
+        height="48"
+        alt="Radix UI"
+      >
       <br>Radix UI
     </td>
   </tr>
@@ -142,9 +172,9 @@ Life is a canvas, and you are the only artist.
 | **Routing & State** | [@tanstack/react-router](https://tanstack.com/router) · [@tanstack/react-query](https://tanstack.com/query) · [@tanstack/react-form](https://tanstack.com/form) · [@tanstack/react-virtual](https://tanstack.com/virtual)                                                                                                       |
 | **UI & Styling**    | [TailwindCSS](https://tailwindcss.com/) · [Radix UI](https://www.radix-ui.com/) · [Lucide React](https://lucide.dev/) · [Framer Motion](https://www.framer.com/motion/) · [sonner](https://sonner.emilkowal.ski/)                                                                                                               |
 | **Rich Text**       | [Plate.js](https://platejs.org/) · [Slate](https://docs.slatejs.org/)                                                                                                                                                                                                                                                           |
-| **Maps**            | Interactive maps, photo locations, and travel footprints |
+| **Maps**            | Interactive maps, photo locations, and travel footprints                                                                                                                                                                                                                                                                        |
 | **Real-time**       | [Socket.io Client](https://socket.io/)                                                                                                                                                                                                                                                                                          |
-| **Media**           | [react-easy-crop](https://github.com/ricardo-ch/react-easy-crop) · [live-photo](https://www.npmjs.com/package/live-photo)                                |
+| **Media**           | [react-easy-crop](https://github.com/ricardo-ch/react-easy-crop) · [live-photo](https://www.npmjs.com/package/live-photo)                                                                                                                                                                                                       |
 | **Drag & Drop**     | [@dnd-kit/core](https://dndkit.com/) · [@dnd-kit/sortable](https://dndkit.com/)                                                                                                                                                                                                                                                 |
 | **Utilities**       | [Zod](https://zod.dev/) · [DOMPurify](https://github.com/cure53/DOMPurify) · [QRCode](https://github.com/soldair/node-qrcode) · [Lottie React](https://github.com/Gamote/lottie-react) · [react-hotkeys-hook](https://github.com/JohannesKlauss/react-hotkeys-hook) · [next-themes](https://github.com/pacocoursey/next-themes) |
 | **Dev Tools**       | [Biome](https://biomejs.dev/) · [Lefthook](https://github.com/evilmartians/lefthook) · [Terser](https://terser.org/)                                                                                                                                                                                                            |

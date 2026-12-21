@@ -7,7 +7,8 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
-import { type MouseEvent, useCallback } from "react";
+import type { MouseEvent } from "react";
+import { useCallback } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -61,7 +62,7 @@ export default function Sidebar({ activeTab, onTabChange }: SidebarProps) {
   const hotTopics = ["摄影", "旅行", "美食", "设计", "生活"];
 
   return (
-    <aside className="fixed top-24 bottom-0 left-0 w-72 border-border border-r bg-background/80 backdrop-blur-xl">
+    <aside className="border-border bg-background/80 fixed top-24 bottom-0 left-0 w-72 border-r backdrop-blur-xl">
       <div className="flex h-full flex-col p-8">
         {/* 主导航 */}
         <nav className="mb-10 space-y-3">
@@ -73,7 +74,7 @@ export default function Sidebar({ activeTab, onTabChange }: SidebarProps) {
               <Button
                 className={`h-auto w-full justify-start gap-5 rounded-3xl px-6 py-4 text-base transition-all duration-300 ${
                   isActive
-                    ? "bg-primary text-primary-foreground shadow-lg hover:bg-primary/90"
+                    ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg"
                     : `text-muted-foreground hover:bg-accent/80 hover:text-foreground ${item.color}`
                 }`}
                 data-tab={item.id}
@@ -89,10 +90,10 @@ export default function Sidebar({ activeTab, onTabChange }: SidebarProps) {
         </nav>
 
         {/* 统计卡片 */}
-        <Card className="mb-10 border border-border bg-card/80 shadow-sm backdrop-blur-sm">
+        <Card className="border-border bg-card/80 mb-10 border shadow-sm backdrop-blur-sm">
           <CardHeader className="pb-4">
             <CardTitle className="flex items-center gap-4 text-lg">
-              <div className="rounded-2xl bg-primary p-2">
+              <div className="bg-primary rounded-2xl p-2">
                 <Users className="text-primary-foreground" size={20} />
               </div>
               我的数据
@@ -100,20 +101,20 @@ export default function Sidebar({ activeTab, onTabChange }: SidebarProps) {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="font-medium text-muted-foreground">动态</span>
-              <Badge className="rounded-full bg-primary px-3 py-1 text-primary-foreground hover:bg-primary/90">
+              <span className="text-muted-foreground font-medium">动态</span>
+              <Badge className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-3 py-1">
                 23
               </Badge>
             </div>
             <div className="flex items-center justify-between">
-              <span className="font-medium text-muted-foreground">关注</span>
-              <Badge className="rounded-full bg-primary px-3 py-1 text-primary-foreground hover:bg-primary/90">
+              <span className="text-muted-foreground font-medium">关注</span>
+              <Badge className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-3 py-1">
                 156
               </Badge>
             </div>
             <div className="flex items-center justify-between">
-              <span className="font-medium text-muted-foreground">粉丝</span>
-              <Badge className="rounded-full bg-primary px-3 py-1 text-primary-foreground hover:bg-primary/90">
+              <span className="text-muted-foreground font-medium">粉丝</span>
+              <Badge className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-3 py-1">
                 89
               </Badge>
             </div>
@@ -122,14 +123,14 @@ export default function Sidebar({ activeTab, onTabChange }: SidebarProps) {
 
         {/* 热门标签 */}
         <div className="flex-1">
-          <h3 className="mb-6 flex items-center gap-3 font-bold text-foreground text-lg">
+          <h3 className="text-foreground mb-6 flex items-center gap-3 text-lg font-bold">
             <div className="h-2 w-2 rounded-full bg-green-500" />
             热门话题
           </h3>
           <div className="space-y-2">
             {hotTopics.map((tag) => (
               <Button
-                className="h-auto w-full justify-start rounded-2xl px-4 py-3 text-left font-medium text-muted-foreground transition-all duration-300 hover:bg-accent/80 hover:text-foreground"
+                className="text-muted-foreground hover:bg-accent/80 hover:text-foreground h-auto w-full justify-start rounded-2xl px-4 py-3 text-left font-medium transition-all duration-300"
                 key={tag}
                 variant="ghost"
               >
@@ -143,7 +144,7 @@ export default function Sidebar({ activeTab, onTabChange }: SidebarProps) {
         {/* 底部设置 */}
         <div className="border-border border-t pt-6">
           <Button
-            className="w-full justify-start gap-4 rounded-3xl px-6 py-4 text-muted-foreground transition-all duration-300 hover:bg-accent/80 hover:text-foreground"
+            className="text-muted-foreground hover:bg-accent/80 hover:text-foreground w-full justify-start gap-4 rounded-3xl px-6 py-4 transition-all duration-300"
             variant="ghost"
           >
             <Settings size={20} />

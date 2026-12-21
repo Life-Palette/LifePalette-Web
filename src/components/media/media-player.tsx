@@ -2,6 +2,7 @@ import { Play, Video as VideoIcon, Volume2, VolumeOff } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PostImage } from "@/types";
 import { isLivePhoto, isVideo } from "@/utils/media";
+import ImageMarkerOverlay from "./image-marker-overlay";
 import LivePhotoPlayer from "./live-photo-player";
 import OptimizedImage from "./optimized-image";
 
@@ -13,6 +14,7 @@ interface MediaPlayerProps {
   onDurationChange?: (duration: number) => void; // 视频时长（秒）
   onEnded?: () => void;
   onImageLoad?: () => void; // 图片加载完成回调
+  onMarkerDetailsOpenChange?: (open: boolean) => void;
   onPlayStateChange?: (playing: boolean) => void;
 }
 
@@ -25,9 +27,15 @@ export default function MediaPlayer({
   onPlayStateChange,
   onDurationChange,
   onImageLoad,
+  onMarkerDetailsOpenChange,
 }: MediaPlayerProps) {
   const isVideoFile = isVideo(media);
   const isLivePhotoFile = isLivePhoto(media);
+  const [markerRatio, setMarkerRatio] = useState<number>();
+  const handleImageDimensions = useCallback(
+    (width: number, height: number) => setMarkerRatio(width / height),
+    []
+  );
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [videoPlaying, setVideoPlaying] = useState(false);
@@ -207,6 +215,9 @@ export default function MediaPlayer({
           image={media}
           noResize={true}
           objectFit="contain"
+          onImageDimensions={
+            media.imageMarkers?.length ? handleImageDimensions : undefined
+          }
           onLoad={onImageLoad}
           quality={80}
           showDelay={0}
@@ -214,6 +225,20 @@ export default function MediaPlayer({
       )}
 
       {/* 错误状态 */}
+      {isActive &&
+        !error &&
+        !isVideoFile &&
+        !isLivePhotoFile &&
+        !!markerRatio &&
+        !!media.imageMarkers?.length && (
+          <ImageMarkerOverlay
+            key={media.sec_uid}
+            markers={media.imageMarkers}
+            onDetailsOpenChange={onMarkerDetailsOpenChange}
+            ratio={markerRatio}
+          />
+        )}
+
       {!!error && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black">
           {isVideoFile ? (

@@ -80,7 +80,7 @@ function escapeHtml(text: string): string {
     "<": "&lt;",
     ">": "&gt;",
   };
-  return text.replace(/[&<>"']/g, (char) => map[char]);
+  return text.replace(/[&<>"']/gu, (char) => map[char]);
 }
 
 /**

@@ -15,6 +15,33 @@ import { useEffect, useMemo, useState } from "react";
 import type { ViewerItem } from "viewer-pro";
 import MapEmbed from "@/components/map/map-embed";
 import { filesApi } from "@/services/api";
+import { readPhotoLocation } from "@/utils/photo-location";
+
+interface FileDetailsResponse {
+  address?: string;
+  altitude?: number;
+  city?: string;
+  colors?: FileDetail["colors"];
+  country?: string;
+  created_at?: string;
+  device_make?: string;
+  device_model?: string;
+  exposure_time?: string;
+  f_number?: string;
+  focal_length?: string;
+  height?: number;
+  iso?: number;
+  lat?: number;
+  lens_model?: string;
+  lng?: number;
+  name?: string;
+  province?: string;
+  size?: number;
+  taken_at?: string;
+  type?: string;
+  uid: string;
+  width?: number;
+}
 
 interface FileDetail {
   address?: string;
@@ -72,12 +99,12 @@ function InfoRow({
   value: string;
 }) {
   return (
-    <div className="flex items-center justify-between border-white/[0.04] border-b px-3 py-2">
+    <div className="flex items-center justify-between border-b border-white/[0.04] px-3 py-2">
       <div className="flex shrink-0 items-center gap-2 text-slate-400">
         <span className="opacity-60">{icon}</span>
         <span className="text-xs">{label}</span>
       </div>
-      <span className="max-w-[60%] truncate text-right text-slate-200 text-xs">
+      <span className="max-w-[60%] truncate text-right text-xs text-slate-200">
         {value || "--"}
       </span>
     </div>
@@ -97,7 +124,7 @@ function ParamCell({
     <div className="flex items-center gap-2 bg-white/[0.03] p-2.5">
       <span className="shrink-0 text-blue-400">{icon}</span>
       <div>
-        <div className="font-semibold text-slate-100 text-sm">{value}</div>
+        <div className="text-sm font-semibold text-slate-100">{value}</div>
         <div className="text-[10px] text-slate-500 uppercase">{label}</div>
       </div>
     </div>
@@ -110,53 +137,70 @@ export default function ImageInfoPanel({
   viewerItem: ViewerItem;
   index: number;
 }) {
-  const [detail, setDetail] = useState<FileDetail | null>(null);
-  const [loading, setLoading] = useState(false);
+  const fileUid = viewerItem.id;
+  const [result, setResult] = useState<{
+    fileUid: string | number;
+    detail: FileDetail | null;
+  }>();
+  const detail = result && result.fileUid === fileUid ? result.detail : null;
+  const loading =
+    // biome-ignore lint/suspicious/noUnnecessaryConditions: React state is undefined until the first response.
+    !!fileUid && (result === undefined || result.fileUid !== fileUid);
 
   useEffect(() => {
-    const secUid = viewerItem.id;
-    if (!secUid) {
+    if (!fileUid) {
       return;
     }
-    setLoading(true);
+    const controller = new AbortController();
     filesApi
-      .getBySecUid(String(secUid))
-      .then((res) => {
-        if (!res.result) {
+      .getBySecUid<FileDetailsResponse>(String(fileUid), "all", {
+        cache: "no-store",
+        signal: controller.signal,
+      })
+      .then(({ result: file }) => {
+        if (controller.signal.aborted) {
           return;
         }
-        const d = res.result;
-        setDetail({
-          address: d.address,
-          altitude: d.altitude,
-          city: d.city,
-          colors: d.colors,
-          country: d.country,
-          createdAt: d.created_at || "",
-          deviceMake: d.device_make,
-          deviceModel: d.device_model,
-          exposureTime: d.exposure_time,
-          fNumber: d.f_number,
-          focalLength: d.focal_length,
-          height: d.height || 0,
-          iso: d.iso,
-          lat: d.lat,
-          lensModel: d.lens_model,
-          lng: d.lng,
-          name: d.name || "",
-          province: d.province,
-          secUid: d.uid,
-          size: d.size || 0,
-          takenAt: d.taken_at,
-          type: d.type || "",
-          width: d.width || 0,
+        setResult({
+          fileUid,
+          detail: file
+            ? {
+                address: file.address,
+                altitude: file.altitude,
+                city: file.city,
+                colors: file.colors,
+                country: file.country,
+                createdAt: file.created_at || "",
+                deviceMake: file.device_make,
+                deviceModel: file.device_model,
+                exposureTime: file.exposure_time,
+                fNumber: file.f_number,
+                focalLength: file.focal_length,
+                height: file.height || 0,
+                iso: file.iso,
+                lat: file.lat,
+                lensModel: file.lens_model,
+                lng: file.lng,
+                name: file.name || "",
+                province: file.province,
+                secUid: file.uid,
+                size: file.size || 0,
+                takenAt: file.taken_at,
+                type: file.type || "",
+                width: file.width || 0,
+              }
+            : null,
         });
       })
       .catch((error: unknown) => {
-        console.error("读取文件详情失败:", error);
-      })
-      .finally(() => setLoading(false));
-  }, [viewerItem]);
+        if (controller.signal.aborted) {
+          return;
+        }
+        setResult({ fileUid, detail: null });
+        console.error("获取文件信息失败:", error);
+      });
+    return () => controller.abort();
+  }, [fileUid]);
 
   const device = useMemo(() => {
     if (!detail) {
@@ -180,30 +224,23 @@ export default function ImageInfoPanel({
 
   const hasParams =
     detail.fNumber || detail.exposureTime || detail.iso || detail.focalLength;
-  const hasLocation =
-    typeof detail.lng === "number" &&
-    Number.isFinite(detail.lng) &&
-    typeof detail.lat === "number" &&
-    Number.isFinite(detail.lat);
-  const locationText =
-    detail.address ||
-    [detail.city, detail.province, detail.country].filter(Boolean).join(", ");
+  const location = readPhotoLocation(detail);
   const sortedColors = detail.colors?.slice().sort((a, b) => a.rank - b.rank);
 
   return (
-    <div className="size-full overflow-y-auto text-[13px] text-slate-200 leading-relaxed">
+    <div className="size-full overflow-y-auto text-[13px] leading-relaxed text-slate-200">
       <div className="space-y-5 p-5 pb-6">
         {/* 设备 + 镜头 */}
         {!!device && (
           <div>
             <div className="mb-1 flex items-center gap-2">
               <Camera className="shrink-0 text-blue-400" size={16} />
-              <span className="font-semibold text-[15px] text-slate-100">
+              <span className="text-[15px] font-semibold text-slate-100">
                 {device}
               </span>
             </div>
             {!!detail.lensModel && (
-              <div className="pl-6 text-slate-400 text-xs">
+              <div className="pl-6 text-xs text-slate-400">
                 {detail.lensModel}
               </div>
             )}
@@ -247,7 +284,7 @@ export default function ImageInfoPanel({
         {/* 颜色调色板 */}
         {sortedColors && sortedColors.length > 0 && (
           <div>
-            <div className="mb-2 text-[11px] text-slate-500 uppercase tracking-wider">
+            <div className="mb-2 text-[11px] tracking-wider text-slate-500 uppercase">
               色彩
             </div>
             <div className="flex gap-1 overflow-hidden rounded-lg">
@@ -275,7 +312,7 @@ export default function ImageInfoPanel({
 
         {/* 文件信息 */}
         <div>
-          <div className="mb-2 text-[11px] text-slate-500 uppercase tracking-wider">
+          <div className="mb-2 text-[11px] tracking-wider text-slate-500 uppercase">
             文件信息
           </div>
           <div className="overflow-hidden rounded-[10px] bg-white/[0.04]">
@@ -299,7 +336,7 @@ export default function ImageInfoPanel({
               label="拍摄时间"
               value={fmtDate(detail.takenAt)}
             />
-            {detail.altitude !== null && detail.altitude > 0 && (
+            {typeof detail.altitude === "number" && detail.altitude > 0 && (
               <InfoRow
                 icon={<Mountain size={13} />}
                 label="海拔"
@@ -310,27 +347,27 @@ export default function ImageInfoPanel({
         </div>
 
         {/* 位置 + 地图 */}
-        {!!hasLocation && (
-          <div>
-            <div className="mb-2 text-[11px] text-slate-500 uppercase tracking-wider">
+        {!!location && (
+          <div data-photo-file-location>
+            <div className="mb-2 text-[11px] tracking-wider text-slate-500 uppercase">
               拍摄地点
             </div>
-            {!!locationText && (
-              <div className="mb-2.5 flex items-start gap-2 text-slate-300 text-xs leading-relaxed">
+            {!!location.address && (
+              <div className="mb-2.5 flex items-start gap-2 text-xs leading-relaxed text-slate-300">
                 <MapPin className="mt-0.5 shrink-0 text-blue-400" size={14} />
-                <span>{locationText}</span>
+                <span>{location.address}</span>
               </div>
             )}
             <div className="h-40 overflow-hidden rounded-[10px] border border-white/[0.08]">
               <MapEmbed
                 interactive={false}
                 isDark
-                location={{ lat: detail.lat ?? 0, lng: detail.lng ?? 0 }}
+                location={location}
                 mode="point"
               />
             </div>
             <div className="mt-1.5 text-center font-mono text-[10px] text-slate-600">
-              {detail.lat?.toFixed(6)}, {detail.lng?.toFixed(6)}
+              {location.lat.toFixed(6)}, {location.lng.toFixed(6)}
             </div>
           </div>
         )}

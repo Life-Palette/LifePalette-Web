@@ -37,7 +37,7 @@ export default function PostCardSkeleton() {
       </CardContent>
 
       {/* 互动按钮骨架 */}
-      <CardFooter className="flex items-center justify-between border-border border-t px-5 pt-4 pb-5">
+      <CardFooter className="border-border flex items-center justify-between border-t px-5 pt-4 pb-5">
         <Skeleton className="h-8 w-16 rounded-full" />
         <Skeleton className="h-8 w-16 rounded-full" />
         <Skeleton className="h-8 w-16 rounded-full" />

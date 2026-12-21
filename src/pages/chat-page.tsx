@@ -23,7 +23,7 @@ export default function ChatPage() {
       <PageLayout activeTab="chat">
         <div className="flex min-h-[60vh] items-center justify-center">
           <div className="text-center">
-            <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-neutral-900 border-b-2 dark:border-white" />
+            <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-b-2 border-neutral-900 dark:border-white" />
             <p className="text-neutral-600 dark:text-neutral-400">加载中...</p>
           </div>
         </div>
@@ -37,7 +37,7 @@ export default function ChatPage() {
       <PageLayout activeTab="chat">
         <div className="flex min-h-[60vh] items-center justify-center">
           <div className="text-center">
-            <h2 className="mb-2 font-semibold text-neutral-900 text-xl dark:text-white">
+            <h2 className="mb-2 text-xl font-semibold text-neutral-900 dark:text-white">
               请先登录
             </h2>
             <p className="text-neutral-600 dark:text-neutral-400">
@@ -217,16 +217,16 @@ function ChatPageContent({ currentUserId }: { currentUserId: number }) {
                       />
                     </svg>
                   </div>
-                  <h3 className="mb-2 font-medium text-lg text-neutral-900 dark:text-white">
+                  <h3 className="mb-2 text-lg font-medium text-neutral-900 dark:text-white">
                     选择一个聊天
                   </h3>
-                  <p className="text-neutral-600 text-sm dark:text-neutral-400">
+                  <p className="text-sm text-neutral-600 dark:text-neutral-400">
                     从左侧列表中选择一个聊天室开始对话
                   </p>
                   {!isConnected && (
                     <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-red-50 px-3 py-1.5 dark:bg-red-900/20">
                       <div className="h-2 w-2 animate-pulse rounded-full bg-red-500" />
-                      <span className="text-red-600 text-sm dark:text-red-400">
+                      <span className="text-sm text-red-600 dark:text-red-400">
                         聊天服务未连接
                       </span>
                     </div>

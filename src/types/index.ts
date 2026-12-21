@@ -1,10 +1,16 @@
+import type { ImageMarker } from "@life-palette/ui";
+
+export type { ImageMarker } from "@life-palette/ui";
+
 export interface PostImage {
   blurhash: string;
   height: number;
+  imageMarkers?: ImageMarker[];
   lat?: number;
   lng?: number;
   name: string;
   sec_uid: string;
+  showInTopic?: boolean;
   type: string;
   url: string;
   videoSrc?: string | null; // 实况照片的视频源
@@ -167,5 +173,4 @@ export interface Tag {
 }
 
 // 导出聊天相关类型
-// biome-ignore lint/performance/noBarrelFile: shared application types are intentionally exported from one entry point
 export * from "./chat";

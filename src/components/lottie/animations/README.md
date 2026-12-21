@@ -10,6 +10,7 @@
    - 下载 JSON 格式文件
 
 2. **将文件放入此目录**
+
    ```
    animations/
    ├── loading-spinner.json
@@ -19,24 +20,28 @@
    ```
 
 3. **在组件中使用**
+
    ```tsx
    import loadingSpinner from '@/components/lottie/animations/loading-spinner.json';
    import { LottieAnimation } from '@/components/lottie';
-   
+
    <LottieAnimation animationData={loadingSpinner} />
    ```
 
 ## 推荐的动画资源
 
 ### 加载动画
+
 - [Simple Loading](https://lottiefiles.com/animations/simple-loading-Wqge8sH6u5)
 - [Gradient Loading](https://lottiefiles.com/animations/gradient-loading-TUq8cRBa0H)
 
 ### 空状态动画
+
 - [Empty State](https://lottiefiles.com/animations/empty-state-file-mYCVvQKZw4)
 - [No Data](https://lottiefiles.com/animations/no-data-lKJQrQXfnj)
 
 ### 成功/错误动画
+
 - [Success Check](https://lottiefiles.com/animations/success-SfLqFgtfmF)
 - [Error Cross](https://lottiefiles.com/animations/error-xZhw1QXFkB)
 

@@ -56,21 +56,22 @@ export function adaptPage<T>(raw: unknown): PageData<T> {
 
 class Http {
   private readonly baseURL: string;
+  private readonly authTokenKey = "auth_token";
 
   constructor(baseURL: string) {
     this.baseURL = baseURL;
   }
 
   private getToken(): string | null {
-    return localStorage.getItem("auth_token");
+    return localStorage.getItem(this.authTokenKey);
   }
 
   setToken(token: string) {
-    localStorage.setItem("auth_token", token);
+    localStorage.setItem(this.authTokenKey, token);
   }
 
   clearToken() {
-    localStorage.removeItem("auth_token");
+    localStorage.removeItem(this.authTokenKey);
   }
 
   async request<T = unknown>(

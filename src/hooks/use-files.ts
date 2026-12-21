@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/constants/query-keys";
 import { filesApi } from "@/services/api";
 import type { PostImage } from "@/types";
+import { readImageMarkers } from "@/utils/image-markers";
 import { useInfiniteList } from "./use-infinite-list";
 
 export interface UserFileImage extends PostImage {
@@ -13,6 +14,7 @@ const transformFile = (f: Record<string, unknown>): UserFileImage => ({
   blurhash: f.blurhash || "",
   hasTopic: false,
   height: f.height || 0,
+  imageMarkers: readImageMarkers(f.image_markers),
   isPrivate: f.is_private,
   lat: f.lat || 0,
   lng: f.lng || 0,

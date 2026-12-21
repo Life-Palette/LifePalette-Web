@@ -8,9 +8,6 @@ import { useForm } from "@tanstack/react-form";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 import ConfirmDialog from "@/components/common/confirm-dialog";
 import AvatarUpload from "@/components/media/avatar-upload";
 import BackgroundUpload from "@/components/media/background-upload";
@@ -49,6 +46,8 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 import { useUpdateProfile } from "@/hooks/use-update-profile";
 import type { ApiUser } from "@/services/api";
 import { getUserAvatar } from "@/utils/avatar";
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 
 interface ProfileEditDialogProps {
   onOpenChange: (open: boolean) => void;
@@ -425,7 +424,7 @@ export default function ProfileEditDialog({
                     <FieldError errors={field.state.meta.errors} />
                   )}
                   {!!emailHasChanged && (
-                    <div className="mt-3 space-y-3 rounded-lg border border-border/50 bg-muted/50 p-3">
+                    <div className="border-border/50 bg-muted/50 mt-3 space-y-3 rounded-lg border p-3">
                       <p className="text-muted-foreground text-xs">
                         更改邮箱需要验证码校验，用于与微信小程序互通关联
                       </p>
@@ -441,7 +440,7 @@ export default function ProfileEditDialog({
                             maxLength={6}
                             onChange={(e) => {
                               const value = e.target.value
-                                .replace(/\D/g, "")
+                                .replace(/\D/gu, "")
                                 .slice(0, 6);
                               setEmailCode(value);
                             }}

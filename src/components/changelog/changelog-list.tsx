@@ -53,9 +53,9 @@ export default function ChangelogList({
   // 空状态
   if (changelogs.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
+      <div className="text-muted-foreground flex flex-col items-center justify-center py-20">
         <FileText className="mb-4 h-16 w-16 opacity-30" />
-        <p className="font-medium text-lg">暂无更新日志</p>
+        <p className="text-lg font-medium">暂无更新日志</p>
         <p className="mt-1 text-sm">敬请期待新版本发布</p>
       </div>
     );

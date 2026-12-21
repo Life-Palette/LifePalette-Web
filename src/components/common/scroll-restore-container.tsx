@@ -1,10 +1,5 @@
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import type { ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useActivate } from "react-activation";
 
 interface ScrollRestoreContainerProps {
@@ -156,7 +151,7 @@ export default function ScrollRestoreContainer({
       {/* 加载遮罩 */}
       {!!shouldHide && (
         <div className="absolute inset-0 flex items-center justify-center bg-white">
-          <div className="text-gray-500 text-sm">加载中...</div>
+          <div className="text-sm text-gray-500">加载中...</div>
         </div>
       )}
     </div>

@@ -2,14 +2,11 @@
 /* biome-ignore-all lint/style/noNestedTernary: this existing integration requires the current implementation */
 /* biome-ignore-all lint/performance/noJsxPropsBind: search actions intentionally capture page state */
 
-import { useQueryClient } from "@tanstack/react-query";
 import { Search, TrendingUp, X } from "lucide-react";
 import { useCallback, useState } from "react";
-import { toast } from "sonner";
 import LoadingSpinner from "@/components/common/loading-spinner";
 import SimpleInfiniteScroll from "@/components/common/simple-infinite-scroll";
 import SimpleImageDetail from "@/components/media/simple-image-detail";
-import CreatePostModal from "@/components/post/create-post-modal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,33 +14,14 @@ import { useIsAuthenticated } from "@/hooks/use-auth";
 import { useCollectTopic, useLikeTopic } from "@/hooks/use-interactions";
 import { useTags } from "@/hooks/use-tags";
 import { useInfiniteTopics } from "@/hooks/use-topics";
-import { topicsApi } from "@/services/api";
 
 export default function SearchPage() {
-  type EditableTopicTag =
-    | {
-        title: string;
-      }
-    | {
-        tag: {
-          title: string;
-        };
-      };
-
   const [searchQuery, setSearchQuery] = useState("");
   const [activeSearchQuery, setActiveSearchQuery] = useState("");
   const [selectedTagId, setSelectedTagId] = useState<number | null>(null);
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [cardRect, setCardRect] = useState<DOMRect | null>(null);
-  const [editingTopicId, setEditingTopicId] = useState<string | null>(null);
-  const [editingTopicData, setEditingTopicData] = useState<{
-    title: string;
-    content: string;
-    images?: any[];
-    topicTags?: EditableTopicTag[];
-  } | null>(null);
 
-  const queryClient = useQueryClient();
   const { isAuthenticated } = useIsAuthenticated();
   const likeMutation = useLikeTopic();
   const collectMutation = useCollectTopic();
@@ -193,7 +171,7 @@ export default function SearchPage() {
         <div className="mb-12">
           <div className="mb-6 flex items-center gap-3">
             <TrendingUp className="text-primary-500" size={24} />
-            <h2 className="font-semibold text-2xl text-gray-900">热门标签</h2>
+            <h2 className="text-2xl font-semibold text-gray-900">热门标签</h2>
           </div>
 
           {isTagsLoading ? (
@@ -208,7 +186,7 @@ export default function SearchPage() {
             <div className="flex flex-wrap gap-4">
               {tagsData?.list.map((tag: any) => (
                 <Badge
-                  className="cursor-pointer rounded-full border border-primary-200 bg-gradient-to-r from-primary-50 to-secondary-50 px-6 py-3 text-lg text-primary-700 transition-all duration-300 hover:from-primary-100 hover:to-secondary-100"
+                  className="border-primary-200 from-primary-50 to-secondary-50 text-primary-700 hover:from-primary-100 hover:to-secondary-100 cursor-pointer rounded-full border bg-gradient-to-r px-6 py-3 text-lg transition-all duration-300"
                   key={tag.id}
                   onClick={() => handleTagClick(tag.id, tag.title)}
                   variant="outline"
@@ -225,7 +203,7 @@ export default function SearchPage() {
       {!!showSearchResults && (
         <div>
           <div className="mb-6 flex items-center justify-between">
-            <h2 className="font-semibold text-2xl text-gray-900">
+            <h2 className="text-2xl font-semibold text-gray-900">
               {selectedTagId
                 ? `标签: #${searchQuery}`
                 : `搜索: "${activeSearchQuery}"`}
@@ -279,81 +257,8 @@ export default function SearchPage() {
             setSelectedTopicId(null);
             setCardRect(null);
           }}
-          onEdit={async (topicId) => {
-            try {
-              const secUid = String(topicId);
-              const response = await topicsApi.getBySecUid(secUid);
-              if (response.result) {
-                const topic = response.result;
-
-                const images = topic.files || topic.fileList || [];
-
-                setEditingTopicId(secUid);
-                setEditingTopicData({
-                  content: topic.content || "",
-                  images,
-                  title: topic.title || "",
-                  topicTags: topic.tags || topic.topicTags || [],
-                });
-                setSelectedTopicId(null);
-              }
-            } catch (error) {
-              console.error("加载话题失败:", error);
-            }
-          }}
           originRect={cardRect}
           topicId={selectedTopicId}
-        />
-      )}
-
-      {/* 编辑对话框 */}
-      {!!editingTopicId && !!editingTopicData && (
-        <CreatePostModal
-          editMode
-          initialData={editingTopicData}
-          isOpen={!!editingTopicId}
-          onClose={() => {
-            setEditingTopicId(null);
-            setEditingTopicData(null);
-          }}
-          onSubmit={async (postData: any) => {
-            try {
-              const { compareObjects } = await import("@iceywu/utils");
-
-              const originalData = {
-                content: editingTopicData.content,
-                file_sec_uids:
-                  editingTopicData.images?.map((img) => img.sec_uid) || [],
-                tags:
-                  editingTopicData.topicTags?.map((tag) =>
-                    "tag" in tag ? tag.tag.title : tag.title
-                  ) || [],
-                title: editingTopicData.title,
-              };
-
-              const changes = compareObjects(originalData, postData);
-
-              if (Object.keys(changes).length === 0) {
-                return;
-              }
-
-              const response = await topicsApi.update(editingTopicId, changes);
-
-              if (response.code === 200) {
-                queryClient.invalidateQueries({
-                  queryKey: ["topic", editingTopicId],
-                });
-                queryClient.invalidateQueries({ queryKey: ["topics"] });
-                refetch();
-              } else {
-                toast.error(response.message || "更新失败");
-              }
-            } catch (error: any) {
-              console.error("更新话题失败:", error);
-              toast.error(error.message || "更新失败，请重试");
-            }
-          }}
-          topicId={editingTopicId}
         />
       )}
     </div>

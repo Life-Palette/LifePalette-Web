@@ -58,12 +58,12 @@ function SharedMapContent() {
 
   if (!secUid) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background">
+      <div className="bg-background flex h-screen items-center justify-center">
         <div className="text-center">
-          <div className="mb-4 flex justify-center text-muted-foreground">
+          <div className="text-muted-foreground mb-4 flex justify-center">
             <MapPinOff className="h-16 w-16" strokeWidth={1} />
           </div>
-          <h1 className="mb-2 font-semibold text-foreground text-xl">
+          <h1 className="text-foreground mb-2 text-xl font-semibold">
             无效的链接
           </h1>
           <p className="text-muted-foreground">请检查链接是否正确</p>
@@ -73,7 +73,7 @@ function SharedMapContent() {
   }
 
   return (
-    <div className="h-screen w-screen bg-background">
+    <div className="bg-background h-screen w-screen">
       <TrackMapView isDark={isDark} secUid={secUid} showGallery={true} />
     </div>
   );

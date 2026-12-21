@@ -1,12 +1,6 @@
 import { Image as ImageIcon, Paperclip, Send, X } from "lucide-react";
-import {
-  type ChangeEvent,
-  type KeyboardEvent,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import type { ChangeEvent, KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -123,13 +117,13 @@ export default function ChatWindow({
   return (
     <div className="flex h-full flex-col bg-white dark:bg-neutral-900">
       {/* 头部 */}
-      <div className="flex items-center justify-between border-neutral-100 border-b px-6 py-4 dark:border-neutral-800">
+      <div className="flex items-center justify-between border-b border-neutral-100 px-6 py-4 dark:border-neutral-800">
         <div className="flex items-center gap-3">
-          <h2 className="font-bold text-neutral-900 text-xl dark:text-white">
+          <h2 className="text-xl font-bold text-neutral-900 dark:text-white">
             {getRoomName()}
           </h2>
           {room.type === "GROUP" && room.members && (
-            <span className="font-medium text-neutral-400 text-sm dark:text-neutral-500">
+            <span className="text-sm font-medium text-neutral-400 dark:text-neutral-500">
               {room.members.length} 成员
             </span>
           )}
@@ -158,13 +152,13 @@ export default function ChatWindow({
 
       {/* 文件预览 */}
       {!!previewFile && (
-        <div className="border-neutral-100 border-t bg-white px-6 py-3 dark:border-neutral-800 dark:bg-neutral-900">
+        <div className="border-t border-neutral-100 bg-white px-6 py-3 dark:border-neutral-800 dark:bg-neutral-900">
           <div className="flex items-center gap-3 rounded-xl bg-neutral-50 p-3 dark:bg-neutral-800">
             <div className="min-w-0 flex-1">
-              <p className="truncate font-medium text-neutral-900 text-sm dark:text-white">
+              <p className="truncate text-sm font-medium text-neutral-900 dark:text-white">
                 {previewFile.name}
               </p>
-              <p className="text-neutral-500 text-xs dark:text-neutral-400">
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 {(previewFile.size / 1024).toFixed(1)} KB
               </p>
             </div>
@@ -181,7 +175,7 @@ export default function ChatWindow({
       )}
 
       {/* 输入区域 */}
-      <div className="border-neutral-100 border-t bg-white px-6 py-4 dark:border-neutral-800 dark:bg-neutral-900">
+      <div className="border-t border-neutral-100 bg-white px-6 py-4 dark:border-neutral-800 dark:bg-neutral-900">
         <div className="flex items-center gap-3">
           {/* 附件按钮 */}
           <div className="flex gap-2">

@@ -23,6 +23,7 @@ import { Route as PublishImport } from "./routes/publish";
 import { Route as SearchImport } from "./routes/search";
 import { Route as TestCarouselImport } from "./routes/test-carousel";
 import { Route as TestUploadImport } from "./routes/test-upload";
+import { Route as TopicsSecUidImport } from "./routes/topics.$secUid";
 
 // Create/Update Routes
 
@@ -84,6 +85,11 @@ const IndexRoute = IndexImport.update({
 const MapSecUidRoute = MapSecUidImport.update({
   getParentRoute: () => rootRoute,
   path: "/map/$secUid",
+} as any);
+
+const TopicsSecUidRoute = TopicsSecUidImport.update({
+  getParentRoute: () => rootRoute,
+  path: "/topics/$secUid",
 } as any);
 
 // Populate the FileRoutesByPath interface
@@ -160,6 +166,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof SearchImport;
       parentRoute: typeof rootRoute;
     };
+    "/topics/$secUid": {
+      id: "/topics/$secUid";
+      path: "/topics/$secUid";
+      fullPath: "/topics/$secUid";
+      preLoaderRoute: typeof TopicsSecUidImport;
+      parentRoute: typeof rootRoute;
+    };
     "/test-upload": {
       id: "/test-upload";
       path: "/test-upload";
@@ -185,6 +198,7 @@ export const routeTree = rootRoute.addChildren({
   SearchRoute,
   TestCarouselRoute,
   TestUploadRoute,
+  TopicsSecUidRoute,
 });
 
 /* prettier-ignore-end */

@@ -99,7 +99,7 @@ export default function AvatarUpload({
     <>
       <div className="flex flex-col items-center gap-3">
         <div className="relative">
-          <Avatar className="h-28 w-28 ring-2 ring-border ring-offset-2">
+          <Avatar className="ring-border h-28 w-28 ring-2 ring-offset-2">
             <AvatarImage
               alt="Avatar"
               className="object-cover"
@@ -108,7 +108,7 @@ export default function AvatarUpload({
             <AvatarFallback className="bg-muted text-2xl">头像</AvatarFallback>
           </Avatar>
           <button
-            className="absolute -right-1 -bottom-1 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg transition-all hover:scale-110 hover:bg-primary/90"
+            className="bg-primary text-primary-foreground hover:bg-primary/90 absolute -right-1 -bottom-1 flex h-10 w-10 items-center justify-center rounded-full shadow-lg transition-all hover:scale-110"
             onClick={handleClick}
             type="button"
           >
@@ -122,11 +122,11 @@ export default function AvatarUpload({
             type="file"
           />
         </div>
-        <p className="text-center text-muted-foreground text-xs">
+        <p className="text-muted-foreground text-center text-xs">
           点击相机图标更换头像
         </p>
         {!!error && (
-          <p className="text-center text-red-500 text-sm" role="alert">
+          <p className="text-center text-sm text-red-500" role="alert">
             {error}
           </p>
         )}

@@ -77,7 +77,7 @@ export default function PostCard({
       className={`group relative w-full cursor-pointer overflow-hidden rounded-3xl border border-transparent transition-all duration-300 ${
         post.images.length === 0
           ? `bg-gradient-to-br ${gradientClass} shadow-sm hover:shadow-md`
-          : "gap-0 bg-card pt-0 shadow-sm ring-0 hover:translate-y-[-2px] hover:shadow-xl dark:border-white/10 dark:shadow-none dark:hover:shadow-white/5"
+          : "bg-card gap-0 pt-0 shadow-sm ring-0 hover:translate-y-[-2px] hover:shadow-xl dark:border-white/10 dark:shadow-none dark:hover:shadow-white/5"
       }`}
       onClick={(e) => onClick(post.id, e)}
     >
@@ -86,7 +86,7 @@ export default function PostCard({
         <div className="relative overflow-hidden">
           <ErrorBoundary
             fallback={
-              <div className="flex h-48 w-full items-center justify-center bg-muted/50">
+              <div className="bg-muted/50 flex h-48 w-full items-center justify-center">
                 <span className="text-muted-foreground text-sm">
                   {MESSAGES.ERROR.IMAGE_LOAD_FAILED}
                 </span>
@@ -110,9 +110,9 @@ export default function PostCard({
       {post.images.length === 0 && (
         <>
           {/* 右上角装饰 - 使用 currentColor 实现自适应颜色 */}
-          <div className="absolute -top-6 -right-6 opacity-[0.03] transition-all duration-500 group-hover:rotate-12 group-hover:scale-110 group-hover:opacity-[0.08]">
-            <div className="flex h-32 w-32 items-center justify-center rounded-full border-[12px] border-foreground/50 text-foreground">
-              <div className="h-16 w-16 rounded-full bg-foreground/30" />
+          <div className="absolute -top-6 -right-6 opacity-[0.03] transition-all duration-500 group-hover:scale-110 group-hover:rotate-12 group-hover:opacity-[0.08]">
+            <div className="border-foreground/50 text-foreground flex h-32 w-32 items-center justify-center rounded-full border-[12px]">
+              <div className="bg-foreground/30 h-16 w-16 rounded-full" />
             </div>
           </div>
 
@@ -120,7 +120,7 @@ export default function PostCard({
           <div className="absolute -bottom-8 -left-8 h-32 w-32 rounded-full bg-gradient-to-tr from-white/10 to-transparent opacity-30 blur-2xl transition-all duration-500 group-hover:scale-125" />
 
           {/* 引用符号装饰 */}
-          <div className="absolute top-6 left-6 select-none font-serif text-6xl text-foreground/5 leading-none transition-all duration-300 group-hover:translate-y-[-2px] group-hover:text-foreground/10">
+          <div className="text-foreground/5 group-hover:text-foreground/10 absolute top-6 left-6 font-serif text-6xl leading-none transition-all duration-300 select-none group-hover:translate-y-[-2px]">
             “
           </div>
         </>
@@ -133,7 +133,7 @@ export default function PostCard({
         {/* 纯文本动态的引用标记 - 已移除，改为背景装饰 */}
 
         <h3
-          className={`mb-3 line-clamp-3 font-bold text-foreground tracking-tight transition-colors group-hover:text-primary/90 ${
+          className={`text-foreground group-hover:text-primary/90 mb-3 line-clamp-3 font-bold tracking-tight transition-colors ${
             post.images.length === 0
               ? "text-xl leading-relaxed"
               : "line-clamp-2 text-lg"
@@ -143,7 +143,7 @@ export default function PostCard({
         </h3>
         {post.contentType === "markdown" ? (
           <div
-            className={`mb-4 text-muted-foreground leading-relaxed ${
+            className={`text-muted-foreground mb-4 leading-relaxed ${
               post.images.length === 0 ? "text-base" : "text-sm"
             } ${post.images.length === 0 ? "line-clamp-5" : "line-clamp-3"}`}
           >
@@ -151,7 +151,7 @@ export default function PostCard({
           </div>
         ) : (
           <RichTextContent
-            className={`mb-4 text-muted-foreground leading-relaxed ${
+            className={`text-muted-foreground mb-4 leading-relaxed ${
               post.images.length === 0 ? "text-base" : "text-sm"
             }`}
             content={post.content}
@@ -164,7 +164,7 @@ export default function PostCard({
           <div className="mb-4 flex flex-wrap gap-1.5">
             {post.tags.slice(0, 3).map((tag) => (
               <Badge
-                className="cursor-pointer rounded-md bg-secondary/50 px-2 py-0.5 font-normal text-secondary-foreground text-xs transition-all hover:bg-secondary hover:text-primary"
+                className="bg-secondary/50 text-secondary-foreground hover:bg-secondary hover:text-primary cursor-pointer rounded-md px-2 py-0.5 text-xs font-normal transition-all"
                 key={tag}
                 variant="secondary"
               >
@@ -175,7 +175,7 @@ export default function PostCard({
         )}
 
         {/* 位置和时间信息的行 */}
-        <div className="mb-4 flex items-center justify-between text-muted-foreground/80 text-xs">
+        <div className="text-muted-foreground/80 mb-4 flex items-center justify-between text-xs">
           {!!post.location && (
             <div className="flex max-w-[60%] items-center gap-1 truncate">
               <MapPin className="shrink-0" size={12} />
@@ -188,19 +188,19 @@ export default function PostCard({
         </div>
 
         {/* 用户信息和互动按钮的容器 */}
-        <div className="flex items-center justify-between border-border/50 pt-2">
+        <div className="border-border/50 flex items-center justify-between pt-2">
           {/* 用户信息 */}
           <div
-            className="group/avatar flex min-w-0 max-w-[40%] cursor-pointer items-center gap-2.5"
+            className="group/avatar flex max-w-[40%] min-w-0 cursor-pointer items-center gap-2.5"
             onClick={handleUserClick}
           >
-            <Avatar className="h-7 w-7 ring-2 ring-background transition-transform group-hover/avatar:scale-105">
+            <Avatar className="ring-background h-7 w-7 ring-2 transition-transform group-hover/avatar:scale-105">
               <AvatarImage alt={post.author.name} src={post.author.avatar} />
               <AvatarFallback className="bg-primary/10 text-primary text-xs">
                 {post.author.name.charAt(0)}
               </AvatarFallback>
             </Avatar>
-            <div className="truncate font-medium text-foreground text-sm transition-colors group-hover/avatar:text-primary">
+            <div className="text-foreground group-hover/avatar:text-primary truncate text-sm font-medium transition-colors">
               {post.author.name}
             </div>
           </div>
@@ -222,13 +222,13 @@ export default function PostCard({
                 className={`transition-transform duration-300 ${post.isLiked ? "scale-110 fill-current" : "group-hover:scale-110"}`}
                 size={16}
               />
-              <span className="font-medium text-xs tabular-nums">
+              <span className="text-xs font-medium tabular-nums">
                 {post.likes > 0 ? post.likes : ""}
               </span>
             </Button>
 
             <Button
-              className="flex h-8 items-center gap-1 rounded-full px-2 text-muted-foreground transition-all duration-300 hover:bg-blue-50 hover:text-blue-500 dark:hover:bg-blue-950/30"
+              className="text-muted-foreground flex h-8 items-center gap-1 rounded-full px-2 transition-all duration-300 hover:bg-blue-50 hover:text-blue-500 dark:hover:bg-blue-950/30"
               size="sm"
               variant="ghost"
             >
@@ -236,7 +236,7 @@ export default function PostCard({
                 className="transition-transform duration-300 group-hover:scale-110"
                 size={16}
               />
-              <span className="font-medium text-xs tabular-nums">
+              <span className="text-xs font-medium tabular-nums">
                 {post.comments > 0 ? post.comments : ""}
               </span>
             </Button>
@@ -256,7 +256,7 @@ export default function PostCard({
                 className={`transition-transform duration-300 ${post.isSaved ? "scale-110 fill-current" : "group-hover:scale-110"}`}
                 size={16}
               />
-              <span className="font-medium text-xs tabular-nums">
+              <span className="text-xs font-medium tabular-nums">
                 {post.saves > 0 ? post.saves : ""}
               </span>
             </Button>

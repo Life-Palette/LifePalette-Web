@@ -7,7 +7,9 @@
 ## 组件说明
 
 ### LottieAnimation
+
 统一的 Lottie 动画组件，通过 `type` 参数控制显示不同的动画类型：
+
 - `loading`: 加载动画
 - `empty`: 空状态动画
 - `custom`: 自定义动画
@@ -38,23 +40,26 @@ import { LottieAnimation } from '@/components/lottie';
 ## 使用自定义 Lottie 动画
 
 ### 1. 下载动画文件
+
 从以下网站下载免费的 Lottie JSON 文件：
+
 - [LottieFiles](https://lottiefiles.com/free-animations)
 - [Lordicon](https://lordicon.com/free-icons)
 - [Drawer](https://drawer.design/products/animation-collections)
 
 ### 2. 添加动画文件
+
 将下载的 JSON 文件放在 `animations/` 文件夹中。
 
 ### 3. 在组件中使用
 
 ```tsx
-import { LottieAnimation } from '@/components/lottie';
-import customAnimation from './animations/custom-animation.json';
+import { LottieAnimation } from "@/components/lottie";
+import customAnimation from "./animations/custom-animation.json";
 
 function MyComponent() {
   return (
-    <LottieAnimation 
+    <LottieAnimation
       type="custom"
       animationData={customAnimation}
       width={200}
@@ -70,22 +75,22 @@ function MyComponent() {
 
 ### LottieAnimation Props
 
-| 属性 | 类型 | 默认值 | 描述 |
-|------|------|--------|------|
-| type | 'loading' \| 'empty' \| 'custom' | 'loading' | 动画类型 |
-| animationData | any | undefined | 自定义动画数据（仅 type='custom' 时需要） |
-| width | number \| string | 120 | 动画宽度 |
-| height | number \| string | 120 | 动画高度 |
-| loop | boolean | true | 是否循环播放 |
-| autoplay | boolean | true | 是否自动播放 |
-| className | string | '' | 容器类名 |
-| style | CSSProperties | undefined | 自定义样式 |
-| speed | number | 1 | 播放速度 |
-| onClick | function | undefined | 点击事件处理函数 |
-| loadingText | string | '加载中...' | 加载动画的文字 |
-| emptyTitle | string | '暂无数据' | 空状态标题 |
-| emptyDescription | string | '这里空空如也，快去添加一些内容吧' | 空状态描述 |
-| actionButton | ReactNode | undefined | 空状态操作按钮 |
+| 属性             | 类型                             | 默认值                             | 描述                                      |
+| ---------------- | -------------------------------- | ---------------------------------- | ----------------------------------------- |
+| type             | 'loading' \| 'empty' \| 'custom' | 'loading'                          | 动画类型                                  |
+| animationData    | any                              | undefined                          | 自定义动画数据（仅 type='custom' 时需要） |
+| width            | number \| string                 | 120                                | 动画宽度                                  |
+| height           | number \| string                 | 120                                | 动画高度                                  |
+| loop             | boolean                          | true                               | 是否循环播放                              |
+| autoplay         | boolean                          | true                               | 是否自动播放                              |
+| className        | string                           | ''                                 | 容器类名                                  |
+| style            | CSSProperties                    | undefined                          | 自定义样式                                |
+| speed            | number                           | 1                                  | 播放速度                                  |
+| onClick          | function                         | undefined                          | 点击事件处理函数                          |
+| loadingText      | string                           | '加载中...'                        | 加载动画的文字                            |
+| emptyTitle       | string                           | '暂无数据'                         | 空状态标题                                |
+| emptyDescription | string                           | '这里空空如也，快去添加一些内容吧' | 空状态描述                                |
+| actionButton     | ReactNode                        | undefined                          | 空状态操作按钮                            |
 
 ## 性能优化建议
 
@@ -97,6 +102,7 @@ function MyComponent() {
 ## 动画文件说明
 
 本地动画文件位于 `animations/` 目录：
+
 - `loading.json`: 加载动画
 - `empty.json`: 空状态动画
 

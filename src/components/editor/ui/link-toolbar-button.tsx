@@ -2,8 +2,10 @@
 
 import { LinkPlugin } from "@platejs/link/react";
 import { useEditorRef } from "platejs/react";
-import { type ChangeEvent, type FormEvent, useCallback, useState } from "react";
-import { type Element, Transforms } from "slate";
+import type { ChangeEvent, FormEvent } from "react";
+import { useCallback, useState } from "react";
+import type { Element } from "slate";
+import { Transforms } from "slate";
 
 import { ToolbarButton } from "@/components/ui/toolbar";
 

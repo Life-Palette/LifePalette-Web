@@ -47,7 +47,7 @@ interface ExportRequest {
   timer: number;
 }
 type Send = (message: Record<string, unknown>) => void;
-const TRAILING_SLASH = /\/$/;
+const TRAILING_SLASH = /\/$/u;
 
 function createHandle(
   requests: Map<string, ExportRequest>,
@@ -128,8 +128,8 @@ function forwardEvent(data: MapMessage, props: MapEmbedProps) {
   if (
     data.type === "location-select" &&
     data.location &&
-    Number.isFinite(data.location?.lng) &&
-    Number.isFinite(data.location?.lat)
+    Number.isFinite(data.location.lng) &&
+    Number.isFinite(data.location.lat)
   ) {
     props.onLocationSelect?.(data.location);
   }
@@ -243,11 +243,12 @@ export default function MapEmbed(props: MapEmbedProps) {
         allow="fullscreen"
         className="h-full w-full border-0"
         ref={frame}
+        sandbox="allow-scripts allow-same-origin allow-downloads"
         src={url.href}
         title={props.mode === "picker" ? "选择地理位置" : "LifePalette 地图"}
       />
       {!!error && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background text-sm">
+        <div className="bg-background absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm">
           <p>{error}</p>
           <button onClick={retry} type="button">
             重新加载

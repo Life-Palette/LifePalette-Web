@@ -70,13 +70,13 @@ export default function FloatingNavBar({
     if (isDisabled) {
       return (
         <button
-          className="relative cursor-pointer rounded-full p-3 text-muted-foreground/50 transition-all duration-300 hover:text-muted-foreground"
+          className="text-muted-foreground/50 hover:text-muted-foreground relative cursor-pointer rounded-full p-3 transition-all duration-300"
           key={item.id}
           onClick={onLogin}
           type="button"
         >
           <Icon size={18} />
-          <div className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-destructive/50" />
+          <div className="bg-destructive/50 absolute -top-1 -right-1 h-2 w-2 rounded-full" />
         </button>
       );
     }
@@ -88,8 +88,8 @@ export default function FloatingNavBar({
       <Link
         className={`relative rounded-full p-3 transition-all duration-300 ${
           isActive
-            ? "scale-110 bg-primary text-primary-foreground shadow-lg shadow-primary/25"
-            : "text-muted-foreground hover:scale-105 hover:bg-accent hover:text-foreground"
+            ? "bg-primary text-primary-foreground shadow-primary/25 scale-110 shadow-lg"
+            : "text-muted-foreground hover:bg-accent hover:text-foreground hover:scale-105"
         }`}
         key={item.id}
         preload="intent"
@@ -102,8 +102,8 @@ export default function FloatingNavBar({
           <div className="absolute -top-1 left-1/2 h-1 w-1 -translate-x-1/2 transform animate-pulse rounded-full bg-current" />
         )}
         {!!hasBadge && (
-          <div className="absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-destructive px-1">
-            <span className="font-bold text-[10px] text-destructive-foreground leading-none">
+          <div className="bg-destructive absolute -top-1 -right-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1">
+            <span className="text-destructive-foreground text-[10px] leading-none font-bold">
               {badge > 99 ? "99+" : String(badge)}
             </span>
           </div>
@@ -114,16 +114,16 @@ export default function FloatingNavBar({
 
   return (
     <div className="fixed bottom-8 left-1/2 z-50 -translate-x-1/2 transform">
-      <div className="rounded-full border border-border/50 bg-background/80 px-4 py-3 shadow-2xl backdrop-blur-xl dark:bg-background/80">
+      <div className="border-border/50 bg-background/80 dark:bg-background/80 rounded-full border px-4 py-3 shadow-2xl backdrop-blur-xl">
         <div className="flex items-center gap-2">
           {leftItems.map(renderNavItem)}
 
           {/* 中间发布按钮 */}
           <button
-            className={`relative mx-1 -my-1 flex h-10 w-10 items-center justify-center rounded-full ring-4 ring-background transition-all duration-300 hover:scale-110 active:scale-95 ${
+            className={`ring-background relative mx-1 -my-1 flex h-10 w-10 items-center justify-center rounded-full ring-4 transition-all duration-300 hover:scale-110 active:scale-95 ${
               activeTab === "publish"
-                ? "scale-110 bg-primary text-primary-foreground shadow-lg shadow-primary/25"
-                : "border border-border/60 bg-background text-muted-foreground hover:bg-accent hover:text-foreground"
+                ? "bg-primary text-primary-foreground shadow-primary/25 scale-110 shadow-lg"
+                : "border-border/60 bg-background text-muted-foreground hover:bg-accent hover:text-foreground border"
             }`}
             onClick={handlePublishClick}
             title="发布"

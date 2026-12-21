@@ -1,11 +1,14 @@
 import { useCallback, useState } from "react";
+import type {
+  MediaUploadOptions,
+  PreparedMediaUpload,
+  UploadedFile,
+  UploadProgress,
+  UploadStage,
+} from "@/services/upload";
 import {
   DEFAULT_UPLOAD_OPTIONS,
   linkLivePhotoPairs,
-  type MediaUploadOptions,
-  type UploadedFile,
-  type UploadProgress,
-  type UploadStage,
   uploadMedia,
 } from "@/services/upload";
 
@@ -62,6 +65,7 @@ export function useFileUpload() {
         const result = await uploadMedia(file, {
           ...DEFAULT_UPLOAD_OPTIONS,
           ...options,
+
           onProgress: (p: UploadProgress) => {
             setUploadState({
               error: null,
@@ -100,7 +104,12 @@ export function useFileUpload() {
     async (
       files: File[],
       options?: MediaUploadOptions,
-      locationMap?: Map<File, { lat: number; lng: number }>
+      locationMap?: Map<File, { lat: number; lng: number }>,
+      getPrepared?: (
+        file: File
+      ) => Promise<PreparedMediaUpload | undefined> | undefined,
+      visibility?: ReadonlyMap<File, boolean>
+      // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: One sequential batch owns aggregated progress and privacy verification.
     ): Promise<UploadedFile[]> => {
       if (files.length === 0) {
         return [];
@@ -119,28 +128,49 @@ export function useFileUpload() {
         const results: UploadedFile[] = [];
         const total = files.length;
 
+        const reportProgress = (slot: number, p: UploadProgress) => {
+          const totalProgress = ((slot + p.percent / 100) / total) * 100;
+          currentProgress = Math.round(totalProgress);
+          currentStage = STAGE_TEXT[p.stage];
+          setUploadState({
+            error: null,
+            isUploading: true,
+            progress: Math.round(totalProgress),
+            stage: p.stage,
+            stageText: `${STAGE_TEXT[p.stage]} (${slot + 1}/${total})`,
+          });
+        };
+
         for (let i = 0; i < files.length; i += 1) {
+          const slot = i;
           currentFileIndex = i;
           currentStage = "准备上传";
           const fileLocation = locationMap?.get(files[i]);
-          // biome-ignore lint/performance/noAwaitInLoops: uploads are intentionally sequential to preserve progress order
+          const fileVisibility = visibility?.get(files[i]);
+          const pending = getPrepared?.(files[i]);
+          // biome-ignore lint/performance/noAwaitInLoops: reuse the selected file's preparation before uploading it in order
+          const prepared = pending ? await pending : undefined;
           const result = await uploadMedia(files[i], {
+            prepared,
             ...DEFAULT_UPLOAD_OPTIONS,
             ...options,
+            isPrivate:
+              fileVisibility ??
+              options?.isPrivate ??
+              DEFAULT_UPLOAD_OPTIONS.isPrivate,
             location: fileLocation,
-            onProgress: (p: UploadProgress) => {
-              const totalProgress = ((i + p.percent / 100) / total) * 100;
-              currentProgress = Math.round(totalProgress);
-              currentStage = STAGE_TEXT[p.stage];
-              setUploadState({
-                error: null,
-                isUploading: true,
-                progress: Math.round(totalProgress),
-                stage: p.stage,
-                stageText: `${STAGE_TEXT[p.stage]} (${i + 1}/${total})`,
-              });
-            },
+            onProgress: reportProgress.bind(null, slot),
           });
+          // The upload API can reuse an existing file without changing its visibility.
+          // Never silently pretend the requested state was applied (or modify it globally).
+          if (
+            fileVisibility !== undefined &&
+            result.is_private !== fileVisibility
+          ) {
+            throw new Error(
+              "\u8fd9\u4e2a\u6587\u4ef6\u7684\u5df2\u6709\u53ef\u89c1\u6027\u4e0e\u672c\u6b21\u8bbe\u7f6e\u4e0d\u540c\uff0c\u8bf7\u5728\u7167\u7247\u5899\u4e2d\u4fee\u6539\u539f\u7167\u7247\u7684\u8bbe\u7f6e"
+            );
+          }
           results.push(result);
         }
 

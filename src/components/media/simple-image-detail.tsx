@@ -7,22 +7,31 @@
 /* biome-ignore-all lint/a11y/noStaticElementInteractions: this existing integration requires the current implementation */
 /* biome-ignore-all lint/a11y/noNoninteractiveElementInteractions: this existing integration requires the current implementation */
 /* biome-ignore-all lint/suspicious/noShadow: this existing integration requires the current implementation */
-/* biome-ignore-all lint/security/noDangerouslySetInnerHtml: this existing integration requires the current implementation */
 import { registerComponents } from "@eosjs/ui";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bookmark, Edit, Heart, Trash2, User } from "lucide-react";
+import {
+  ArrowLeft,
+  Bookmark,
+  Edit,
+  Heart,
+  Share2,
+  Trash2,
+  User,
+  X,
+} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
+import { toast } from "sonner";
 import ConfirmDialog from "@/components/common/confirm-dialog";
 import LoadingSpinner from "@/components/common/loading-spinner";
 import MarkdownRenderer from "@/components/editor/markdown-renderer";
+import RichTextContent from "@/components/editor/rich-text-content";
 import ImagePreview from "@/components/media/image-preview";
 import type { MediaCarouselRef } from "@/components/media/media-carousel";
 import MediaCarousel from "@/components/media/media-carousel";
 import CommentSection from "@/components/post/comment-section";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { useIsAuthenticated } from "@/hooks/use-auth";
 import { usePostActions } from "@/hooks/use-interactions";
 import {
@@ -35,21 +44,27 @@ import {
 // 注册 Eos Web Components
 registerComponents();
 
+const TOPIC_MEDIA_COLUMNS =
+  "lg:grid lg:grid-cols-[minmax(0,1fr)_clamp(22rem,29vw,30rem)] lg:gap-5";
+const TOPIC_MEDIA_HEIGHT = "lg:h-[min(74dvh,max(24rem,42vw))]";
+
+const TOPIC_UID = /^[a-zA-Z0-9_-]+$/u;
+
 interface SimpleImageDetailProps {
   initialImageIndex?: number;
   isOpen: boolean;
   onClose: () => void;
-  onEdit?: (topicId: number | string) => void;
   originRect?: DOMRect | null;
-  topicId: number | string;
+  presentation?: "dialog" | "page";
+  topicId: string;
 }
 
 export default function SimpleImageDetail({
   topicId,
   isOpen,
   onClose,
-  onEdit,
   originRect,
+  presentation = "dialog",
   initialImageIndex = 0,
 }: SimpleImageDetailProps) {
   const [_currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -57,26 +72,78 @@ export default function SimpleImageDetail({
   const [imagePreviewOpen, setImagePreviewOpen] = useState(false);
   const [previewImageIndex, setPreviewImageIndex] = useState(0);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const isMountedRef = useRef(true);
+  const isPage = presentation === "page";
 
   // Carousel ref
   const carouselRef = useRef<MediaCarouselRef>(null);
 
-  const { isAuthenticated, user } = useIsAuthenticated();
-  const { data: topic, isLoading, error } = useTopicDetail(topicId, user?.id);
-  const { data: comments, isLoading: commentsLoading } = useComments(topicId);
+  const {
+    isAuthenticated,
+    isLoading: isAuthLoading,
+    user,
+  } = useIsAuthenticated();
+  const viewerId = user?.id ? String(user.id) : null;
+  const validTopicId = TOPIC_UID.test(topicId);
+  const detail = useTopicDetail(topicId, {
+    enabled: isOpen && !isAuthLoading && validTopicId,
+    fresh: isPage,
+    viewerId,
+  });
+  const { data: topic, error } = detail;
+  const isLoading =
+    isAuthLoading ||
+    detail.isLoading ||
+    (isPage && !detail.isFetchedAfterMount && detail.isFetching);
+  const canReadTopic = !!topic && !isLoading && !error;
+  const { data: comments, isLoading: commentsLoading } = useComments(topicId, {
+    enabled: isOpen && canReadTopic,
+    viewerId,
+  });
   const createCommentMutation = useCreateComment();
   const deleteTopicMutation = useDeleteTopic();
   const postActions = usePostActions({ debounceMs: 300 });
   const navigate = useNavigate();
+  const router = useRouter();
+
+  const handleShare = () => {
+    if (!(topic && canReadTopic)) {
+      return;
+    }
+    const destination = {
+      to: "/topics/$secUid" as const,
+      params: { secUid: topicId },
+    };
+    if (!isPage) {
+      onClose();
+      navigate({ ...destination, state: { fromTopicDialog: true } });
+      return;
+    }
+
+    const { href } = router.buildLocation(destination);
+    const url = new URL(href, window.location.origin).href;
+    if (!navigator.clipboard?.writeText) {
+      toast.error("复制失败，请从地址栏复制链接");
+      return;
+    }
+    void navigator.clipboard.writeText(url).then(
+      () => toast.success("已复制动态链接"),
+      () => toast.error("复制失败，请从地址栏复制链接")
+    );
+  };
 
   // 键盘快捷键
-  useHotkeys("esc", onClose, { enabled: isOpen });
-  useHotkeys("left", () => prevImage(), { enabled: isOpen });
-  useHotkeys("right", () => nextImage(), { enabled: isOpen });
+  useHotkeys("esc", onClose, {
+    enabled: !isPage && isOpen && !imagePreviewOpen,
+  });
+  useHotkeys("left", () => prevImage(), {
+    enabled: isOpen && !imagePreviewOpen,
+  });
+  useHotkeys("right", () => nextImage(), {
+    enabled: isOpen && !imagePreviewOpen,
+  });
 
   useEffect(() => {
-    if (!isOpen) {
+    if (!isOpen || isPage) {
       return;
     }
 
@@ -90,7 +157,7 @@ export default function SimpleImageDetail({
       document.body.classList.remove("detail-modal-open");
       document.documentElement.style.scrollbarGutter = previousScrollbarGutter;
     };
-  }, [isOpen]);
+  }, [isOpen, isPage]);
 
   // 使用统一的点赞和收藏操作
   const handleLike = useCallback(() => {
@@ -115,7 +182,7 @@ export default function SimpleImageDetail({
   const handleSubmitComment = useCallback(
     (content: string) => {
       if (!(content.trim() && isAuthenticated && user)) {
-        return;
+        return Promise.resolve();
       }
 
       return new Promise<void>((resolve, reject) => {
@@ -141,7 +208,7 @@ export default function SimpleImageDetail({
   const handleSubmitReply = useCallback(
     (commentId: number, content: string, _replyToUserId?: number) => {
       if (!(content.trim() && isAuthenticated && user)) {
-        return;
+        return Promise.resolve();
       }
 
       return new Promise<void>((resolve, reject) => {
@@ -176,27 +243,18 @@ export default function SimpleImageDetail({
   }, [deleteTopicMutation, onClose, topicId]);
 
   const nextImage = useCallback(() => {
-    carouselRef.current.next();
+    carouselRef.current?.next();
   }, []);
 
   const prevImage = useCallback(() => {
-    carouselRef.current.prev();
+    carouselRef.current?.prev();
   }, []);
 
-  // 清理：组件卸载时的清理工作
-  useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-    };
-  }, []);
-
-  // 非打开状态且无数据时不渲染
   if (!(isOpen || topic)) {
     return null;
   }
 
-  const hasImages = topic?.images && topic.images.length > 0;
+  const hasImages = canReadTopic && (topic?.images?.length ?? 0) > 0;
 
   // 计算动画的初始位置
   const getInitialPosition = () => {
@@ -246,544 +304,427 @@ export default function SimpleImageDetail({
     };
   };
 
-  return (
+  const openAuthor = () => {
+    if (!(topic && canReadTopic)) {
+      return;
+    }
+    if (!isPage) {
+      onClose();
+    }
+    navigate({
+      search: { tab: undefined, userId: topic.author.id },
+      to: "/profile",
+    });
+  };
+
+  const detailContent = (
     <>
-      <AnimatePresence mode="wait">
-        {!!isOpen && (
-          <>
-            {/* 背景遮罩 */}
-            <motion.div
-              animate={{ opacity: 1 }}
-              className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-md"
-              exit={{ opacity: 0 }}
-              initial={{ opacity: 0 }}
-              key="backdrop"
-              onClick={onClose}
-              transition={{ duration: 0.2 }}
-            />
+      <span className="sr-only">
+        {(canReadTopic && topic?.title) || "话题详情"}
+      </span>
 
-            {/* 对话框内容 */}
+      {/* 加载中 / 错误 / 正常内容 */}
+      {isLoading ? (
+        <div className="flex items-center justify-center py-20">
+          <div className="space-y-4 text-center">
+            <LoadingSpinner size="lg" />
+            <p className="text-muted-foreground animate-pulse">
+              正在加载精彩内容...
+            </p>
+          </div>
+        </div>
+      ) : error || !topic ? (
+        <div className="py-8 text-center">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
+            <span className="text-2xl">😕</span>
+          </div>
+          <p className="text-muted-foreground mb-4" role="alert">
+            这条动态不存在、已删除或暂不可查看。
+          </p>
+          <Button
+            disabled={!validTopicId}
+            onClick={() => detail.refetch()}
+            type="button"
+            variant="outline"
+          >
+            重试
+          </Button>
+        </div>
+      ) : (
+        <div
+          className={`relative flex w-full flex-col ${
+            hasImages
+              ? `${TOPIC_MEDIA_COLUMNS} ${isPage ? `gap-4 ${TOPIC_MEDIA_HEIGHT}` : "lg:h-full"}`
+              : ""
+          }`}
+        >
+          {/* 左侧：图片区域 */}
+          {!!hasImages && (
             <div
-              className="fixed inset-0 z-[60] flex items-center justify-center p-4"
-              key="dialog"
+              className={`relative flex items-center justify-center overflow-hidden bg-black ${isPage ? "aspect-[4/3] min-h-0 min-w-0 rounded-2xl sm:aspect-[16/10] lg:aspect-auto" : "aspect-[4/3] max-h-[52dvh] min-w-0 shrink-0 sm:aspect-[16/10] lg:aspect-auto lg:max-h-none lg:rounded-2xl"}`}
             >
-              <motion.div
-                animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-                className={`relative w-full overflow-hidden rounded-lg border-0 bg-background shadow-2xl ${
-                  isLoading || error || !topic
-                    ? "max-h-[90vh] max-w-6xl"
-                    : hasImages
-                      ? "h-[95vh] max-w-[85vw] md:max-w-[80vw] lg:max-w-[1200px] xl:max-w-[1400px] 2xl:max-w-[1600px]"
-                      : "my-8 h-auto max-h-[85vh] max-w-2xl"
-                }`}
-                exit={getInitialPosition()}
-                initial={getInitialPosition()}
-                onClick={(e) => e.stopPropagation()}
-                transition={{
-                  damping: 30,
-                  opacity: { duration: 0.2 },
-                  stiffness: 300,
-                  type: "spring",
+              <MediaCarousel
+                images={topic.images || []}
+                initialIndex={initialImageIndex}
+                onIndexChange={setCurrentImageIndex}
+                onSlideClick={(index) => {
+                  setPreviewImageIndex(index);
+                  setImagePreviewOpen(true);
+                  carouselRef.current?.pause();
                 }}
-              >
-                {/* 隐藏的标题用于可访问性 */}
-                <span className="sr-only">{topic?.title || "话题详情"}</span>
+                ref={carouselRef}
+              />
+            </div>
+          )}
 
-                {/* 加载中 / 错误 / 正常内容 */}
-                {isLoading ? (
-                  <div className="flex items-center justify-center py-20">
-                    <div className="space-y-4 text-center">
-                      <LoadingSpinner size="lg" />
-                      <p className="animate-pulse text-muted-foreground">
-                        正在加载精彩内容...
-                      </p>
-                    </div>
-                  </div>
-                ) : error || !topic ? (
-                  <div className="py-8 text-center">
-                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-100">
-                      <span className="text-2xl">😕</span>
-                    </div>
-                    <p className="mb-4 text-red-600">内容加载失败</p>
-                    <Button
-                      className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
-                      onClick={() => window.location.reload()}
-                    >
-                      重新加载
-                    </Button>
-                  </div>
-                ) : (
-                  <div
-                    className={`relative flex w-full ${hasImages ? "h-full flex-col overflow-hidden lg:flex-row" : "max-h-[85vh] flex-col overflow-hidden"}`}
+          {/* 右侧：信息面板 */}
+          <motion.div
+            animate={{ opacity: 1, x: 0 }}
+            className={`bg-background relative flex w-full min-w-0 shrink-0 flex-col ${
+              hasImages
+                ? isPage
+                  ? "border-border rounded-2xl border lg:min-h-0 lg:overflow-hidden"
+                  : "lg:border-border lg:min-h-0 lg:overflow-hidden lg:rounded-2xl lg:border"
+                : isPage
+                  ? "border-border rounded-2xl border"
+                  : "w-full"
+            }`}
+            initial={isPage ? false : { opacity: 0, x: 100 }}
+            transition={{
+              damping: 30,
+              delay: 0.1,
+              duration: 0.4,
+              stiffness: 300,
+              type: "spring",
+            }}
+          >
+            <div
+              className={`border-border relative flex shrink-0 items-center justify-between gap-3 border-b px-4 py-4 sm:px-6 ${isPage ? "" : hasImages ? "lg:pr-16" : "pr-14 sm:pr-16"}`}
+            >
+              {/* 关闭按钮 - 移到左上角 */}
+              <div className="flex min-w-0 items-center gap-2.5">
+                <button
+                  aria-label={topic.author.name}
+                  className="bg-muted text-muted-foreground flex size-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-full"
+                  onClick={openAuthor}
+                  type="button"
+                >
+                  {topic.author.avatar ? (
+                    <img
+                      alt={topic.author.name}
+                      className="h-full w-full object-cover"
+                      height={40}
+                      src={topic.author.avatar}
+                      width={40}
+                    />
+                  ) : (
+                    <User size={16} strokeWidth={1.5} />
+                  )}
+                </button>
+                <div className="min-w-0">
+                  <button
+                    className="text-foreground block max-w-full cursor-pointer truncate text-left text-sm font-medium underline-offset-4 hover:underline"
+                    onClick={openAuthor}
+                    type="button"
                   >
-                    {/* 左侧：图片区域 */}
-                    {!!hasImages && (
-                      <div className="relative flex h-[40vh] items-center justify-center overflow-hidden bg-black lg:h-full lg:flex-1">
-                        <MediaCarousel
-                          images={topic.images || []}
-                          initialIndex={initialImageIndex}
-                          onIndexChange={setCurrentImageIndex}
-                          onSlideClick={(index) => {
-                            setPreviewImageIndex(index);
-                            setImagePreviewOpen(true);
-                            carouselRef.current?.pause();
-                          }}
-                          ref={carouselRef}
+                    {topic.author.name}
+                  </button>
+                  <div className="text-muted-foreground flex flex-wrap gap-x-2 gap-y-0.5 text-xs">
+                    <time dateTime={topic.createdAt}>
+                      {new Date(topic.createdAt).toLocaleDateString("zh-CN")}
+                    </time>
+                    {!!topic.location && <span>{topic.location}</span>}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  aria-label="分享"
+                  className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs"
+                  data-topic-share
+                  onClick={handleShare}
+                  title={isPage ? "复制动态链接" : "打开可分享的动态详情"}
+                  type="button"
+                >
+                  <Share2 aria-hidden size={15} />
+                  分享
+                </button>
+                {!!user?.id &&
+                  !!topic.author.id &&
+                  String(user.id) === String(topic.author.id) && (
+                    <>
+                      <button
+                        className="text-muted-foreground hover:bg-muted hover:text-foreground grid size-8 cursor-pointer place-items-center rounded-md"
+                        onClick={() => {
+                          if (!isPage) {
+                            onClose();
+                          }
+                          navigate({
+                            search: { edit: topicId },
+                            state: { returnFromTopicEdit: true },
+                            to: "/publish",
+                          });
+                        }}
+                        title="编辑"
+                        type="button"
+                      >
+                        <Edit size={14} strokeWidth={1.5} />
+                      </button>
+                      <button
+                        className="text-muted-foreground hover:bg-muted hover:text-destructive grid size-8 cursor-pointer place-items-center rounded-md"
+                        onClick={() => setShowDeleteConfirm(true)}
+                        title="删除"
+                        type="button"
+                      >
+                        <Trash2 size={14} strokeWidth={1.5} />
+                      </button>
+                    </>
+                  )}
+              </div>
+            </div>
+
+            <div
+              className={
+                hasImages
+                  ? "min-w-0 lg:min-h-0 lg:flex-1 lg:[scrollbar-gutter:stable] lg:overflow-y-auto lg:overscroll-contain"
+                  : "min-w-0"
+              }
+            >
+              <div
+                className={`min-w-0 px-4 py-5 sm:px-6 sm:py-6 ${hasImages ? "lg:flex lg:min-h-full lg:flex-col" : ""}`}
+              >
+                <div
+                  className={hasImages ? "lg:flex-auto" : ""}
+                  data-topic-reading-area
+                >
+                  <h1 className="text-foreground text-2xl leading-snug font-semibold break-words">
+                    {topic.title}
+                  </h1>
+                  {!!topic.content && (
+                    <div className="mt-3 break-words">
+                      {topic.contentType === "markdown" ? (
+                        <MarkdownRenderer
+                          className="text-foreground [&_a]:text-primary leading-relaxed [&_a]:underline [&_a]:underline-offset-2"
+                          content={topic.content}
+                        />
+                      ) : (
+                        <RichTextContent
+                          className="prose prose-sm text-foreground [&_a]:text-primary max-w-none leading-relaxed [&_a]:underline [&_a]:underline-offset-2"
+                          content={topic.content}
+                        />
+                      )}
+                    </div>
+                  )}
+                  {!!topic.tags?.length && (
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {topic.tags.map((tag) => (
+                        <span
+                          className="bg-muted text-muted-foreground rounded-full px-2.5 py-1 text-xs"
+                          key={tag}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="mt-5 mb-6 flex flex-wrap gap-2">
+                  <motion.button
+                    aria-pressed={topic.isLiked}
+                    className={`border-border inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed ${
+                      topic.isLiked
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`}
+                    disabled={postActions.isLoading}
+                    onClick={handleLike}
+                    whileHover={{ scale: 1.01 }}
+                    whileTap={{ scale: 0.96 }}
+                  >
+                    <motion.div
+                      animate={topic.isLiked ? { scale: [1, 1.2, 1] } : {}}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <Heart
+                        className={`transition-all duration-200 ${
+                          topic.isLiked ? "fill-current" : ""
+                        }`}
+                        size={16}
+                        strokeWidth={2}
+                      />
+                    </motion.div>
+                    <span className="relative z-10">
+                      {topic.isLiked ? "已赞赏" : "赞赏"}
+                    </span>
+                    <span className="tabular-nums opacity-75">
+                      {topic.likes.toLocaleString()}
+                    </span>
+                  </motion.button>
+
+                  {/* 收藏按钮 */}
+                  <motion.button
+                    aria-pressed={topic.isSaved}
+                    className={`border-border inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed ${
+                      topic.isSaved
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    }`}
+                    disabled={postActions.isLoading}
+                    onClick={handleSave}
+                    whileHover={{ scale: 1.01 }}
+                    whileTap={{ scale: 0.96 }}
+                  >
+                    <motion.div
+                      animate={topic.isSaved ? { scale: [1, 1.2, 1] } : {}}
+                      transition={{ duration: 0.3 }}
+                    >
+                      <Bookmark
+                        className={`transition-all duration-200 ${
+                          topic.isSaved ? "fill-current" : ""
+                        }`}
+                        size={16}
+                        strokeWidth={2}
+                      />
+                    </motion.div>
+                    <span className="relative z-10">
+                      {topic.isSaved ? "已收藏" : "收藏"}
+                    </span>
+                    <span className="tabular-nums opacity-75">
+                      {topic.saves.toLocaleString()}
+                    </span>
+                  </motion.button>
+                </div>
+
+                <AnimatePresence>
+                  {!!showFloatingHearts && (
+                    <motion.div
+                      animate={{ opacity: 0, y: -40 }}
+                      className="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2"
+                      exit={{ opacity: 0 }}
+                      initial={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.8 }}
+                    >
+                      <div className="relative">
+                        <Heart
+                          className="fill-foreground text-foreground"
+                          size={24}
+                        />
+                        <Heart
+                          className="text-foreground/20 absolute -top-2 -right-2 fill-black/20"
+                          size={16}
+                        />
+                        <Heart
+                          className="text-foreground/10 absolute -bottom-1 -left-2 fill-black/10"
+                          size={12}
                         />
                       </div>
-                    )}
-
-                    {/* 右侧：信息面板 */}
-                    <motion.div
-                      animate={{ opacity: 1, x: 0 }}
-                      className={`relative flex w-full shrink-0 flex-col bg-white ${
-                        hasImages
-                          ? "min-h-0 flex-1 lg:h-full lg:w-[450px] lg:flex-none"
-                          : "max-h-[85vh] w-full"
-                      }`}
-                      initial={{ opacity: 0, x: 100 }}
-                      transition={{
-                        damping: 30,
-                        delay: 0.1,
-                        duration: 0.4,
-                        stiffness: 300,
-                        type: "spring",
-                      }}
-                    >
-                      {/* 极简几何背景 */}
-                      <div className="pointer-events-none absolute inset-0">
-                        {/* 顶部细线网格 */}
-                        <svg
-                          aria-hidden="true"
-                          className="absolute top-0 left-0 h-32 w-full opacity-[0.02]"
-                        >
-                          <defs>
-                            <pattern
-                              height="20"
-                              id="grid"
-                              patternUnits="userSpaceOnUse"
-                              width="20"
-                            >
-                              <rect
-                                fill="none"
-                                height="20"
-                                stroke="#000"
-                                strokeWidth="0.5"
-                                width="20"
-                              />
-                            </pattern>
-                          </defs>
-                          <rect fill="url(#grid)" height="100%" width="100%" />
-                        </svg>
-                        {/* 侧边竖线 */}
-                        <div className="absolute top-0 left-8 h-full w-[1px] bg-gradient-to-b from-black/10 via-black/5 to-transparent" />
-                      </div>
-
-                      {/* 头部区域 */}
-                      <div className="relative border-gray-200 border-b">
-                        {/* 关闭按钮 - 移到左上角 */}
-                        <button
-                          aria-label="关闭"
-                          className="group absolute top-4 right-4 z-10 flex h-8 w-8 items-center justify-center rounded-full transition-colors hover:bg-gray-100"
-                          onClick={onClose}
-                          type="button"
-                        >
-                          <div className="relative h-5 w-5">
-                            <span className="absolute top-1/2 left-0 h-[1.5px] w-full -translate-y-1/2 rotate-45 transform bg-gray-600 transition-all group-hover:bg-black" />
-                            <span className="absolute top-1/2 left-0 h-[1.5px] w-full -translate-y-1/2 -rotate-45 transform bg-gray-600 transition-all group-hover:bg-black" />
-                          </div>
-                        </button>
-
-                        {/* 编号和日期 */}
-                        <div className="pt-8 pr-16 pb-2 pl-10">
-                          <div className="flex items-baseline justify-between gap-4">
-                            <span className="text-[11px] text-gray-400">
-                              编号 · {String(topicId).padStart(5, "0")}
-                            </span>
-                            <div className="flex flex-shrink-0 flex-col items-end gap-1">
-                              <span className="text-[11px] text-gray-500">
-                                {new Date(topic.createdAt).toLocaleDateString(
-                                  "zh-CN",
-                                  {
-                                    day: "numeric",
-                                    hour: "2-digit",
-                                    minute: "2-digit",
-                                    month: "long",
-                                    year: "numeric",
-                                  }
-                                )}
-                              </span>
-                              {topic.updatedAt &&
-                                // 比较到分钟级别，避免毫秒差异导致显示相同时间
-                                Math.floor(
-                                  new Date(topic.updatedAt).getTime() / 60_000
-                                ) !==
-                                  Math.floor(
-                                    new Date(topic.createdAt).getTime() / 60_000
-                                  ) && (
-                                  <span className="text-[10px] text-gray-400">
-                                    更新于{" "}
-                                    {new Date(
-                                      topic.updatedAt
-                                    ).toLocaleDateString("zh-CN", {
-                                      day: "numeric",
-                                      hour: "2-digit",
-                                      minute: "2-digit",
-                                      month: "long",
-                                    })}
-                                  </span>
-                                )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* 作者信息 - 极简布局 */}
-                        <div className="pr-8 pb-6 pl-10">
-                          <div className="flex items-end justify-between">
-                            <div className="flex items-center gap-3">
-                              <div
-                                className="group relative cursor-pointer"
-                                onClick={() => {
-                                  onClose();
-                                  setTimeout(() => {
-                                    navigate({
-                                      search: {
-                                        tab: undefined,
-                                        userId: topic.author.id,
-                                      },
-                                      to: "/profile",
-                                    });
-                                  }, 100);
-                                }}
-                              >
-                                <div className="h-10 w-10 overflow-hidden rounded-lg bg-gray-200 transition-all group-hover:bg-gray-300">
-                                  {topic.author.avatar ? (
-                                    <img
-                                      alt={topic.author.name}
-                                      className="h-full w-full object-cover"
-                                      height={40}
-                                      src={topic.author.avatar}
-                                      width={40}
-                                    />
-                                  ) : (
-                                    <div className="flex h-full w-full items-center justify-center text-white">
-                                      <User size={16} strokeWidth={1} />
-                                    </div>
-                                  )}
-                                </div>
-                                <div className="absolute -right-0.5 -bottom-0.5 h-2 w-2 rounded-sm bg-black" />
-                              </div>
-
-                              <div>
-                                <h3
-                                  className="cursor-pointer font-medium text-gray-900 text-sm underline-offset-4 transition-colors hover:text-black hover:underline"
-                                  onClick={() => {
-                                    onClose();
-                                    setTimeout(() => {
-                                      navigate({
-                                        search: {
-                                          tab: undefined,
-                                          userId: topic.author.id,
-                                        },
-                                        to: "/profile",
-                                      });
-                                    }, 100);
-                                  }}
-                                >
-                                  {topic.author.name}
-                                </h3>
-                                <div className="mt-0.5 text-[11px] text-gray-400">
-                                  {topic.location || ""}
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* 操作按钮 */}
-                            <div className="flex items-center gap-4">
-                              {user &&
-                                topic.author &&
-                                user.id === topic.author.id && (
-                                  <>
-                                    <button
-                                      className="text-gray-400 transition-colors hover:text-black"
-                                      onClick={() => onEdit?.(topicId)}
-                                      title="编辑"
-                                      type="button"
-                                    >
-                                      <Edit size={14} strokeWidth={1.5} />
-                                    </button>
-                                    <button
-                                      className="text-gray-400 transition-colors hover:text-red-500"
-                                      onClick={() => setShowDeleteConfirm(true)}
-                                      title="删除"
-                                      type="button"
-                                    >
-                                      <Trash2 size={14} strokeWidth={1.5} />
-                                    </button>
-                                  </>
-                                )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* 中间：可滚动内容区域 */}
-                      <ScrollArea
-                        className={`min-h-0 flex-1 overflow-auto ${!hasImages && "min-h-[300px]"}`}
-                      >
-                        <div className="py-8 pr-8 pl-10">
-                          {/* 标题区 - 分栏式设计 */}
-                          <div className="mb-8">
-                            <div className="grid grid-cols-12 gap-4">
-                              <div className="col-span-1 pt-2">
-                                <div className="h-[1px] w-full bg-gray-300" />
-                              </div>
-                              <div className="col-span-11">
-                                <h1 className="font-semibold text-2xl text-black leading-snug">
-                                  {topic.title}
-                                </h1>
-                                <div className="mt-3 flex items-center gap-3">
-                                  <span className="text-[11px] text-gray-600">
-                                    文章
-                                  </span>
-                                  <div className="h-[1px] w-4 bg-gray-300" />
-                                  <span className="text-[11px] text-gray-500">
-                                    {topic.images?.length || 0} 张图片
-                                  </span>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* 内容 - 编辑排版 */}
-                          <div className="mb-8">
-                            <div className="grid grid-cols-12 gap-4">
-                              <div className="col-span-1 text-right">
-                                <span className="text-[10px] text-gray-400">
-                                  01
-                                </span>
-                              </div>
-                              <div className="col-span-11">
-                                {topic.contentType === "markdown" ? (
-                                  <MarkdownRenderer
-                                    className="text-gray-800 leading-relaxed [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-primary/80"
-                                    content={topic.content}
-                                  />
-                                ) : (
-                                  <div
-                                    className="prose prose-sm max-w-none text-gray-800 leading-relaxed [&_a]:text-primary [&_a]:underline [&_a]:underline-offset-2 hover:[&_a]:text-primary/80"
-                                    dangerouslySetInnerHTML={{
-                                      __html: topic.content,
-                                    }}
-                                  />
-                                )}
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* 标签 */}
-                          {topic.tags && topic.tags.length > 0 && (
-                            <div className="mb-8 border-gray-100 border-b pb-6">
-                              <div className="grid grid-cols-12 gap-4">
-                                <div className="col-span-1 text-right">
-                                  <span className="text-[10px] text-gray-400">
-                                    02
-                                  </span>
-                                </div>
-                                <div className="col-span-11">
-                                  <div className="flex flex-wrap gap-2">
-                                    {topic.tags.map((tag) => (
-                                      <span
-                                        className="inline-flex cursor-pointer items-center rounded-md bg-gray-100 px-2.5 py-1 font-medium text-gray-700 text-xs transition-all hover:bg-gray-900 hover:text-white"
-                                        key={tag}
-                                      >
-                                        {tag}
-                                      </span>
-                                    ))}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          )}
-
-                          {/* 互动统计 */}
-                          <div className="mb-6 border-gray-200 border-t py-4">
-                            <div className="grid grid-cols-12 gap-4">
-                              <div className="col-span-1 text-right">
-                                <span className="text-[10px] text-gray-400">
-                                  03
-                                </span>
-                              </div>
-                              <div className="col-span-11">
-                                <div className="grid grid-cols-3 gap-6">
-                                  <div>
-                                    <div className="font-semibold text-black text-xl">
-                                      {topic.likes.toLocaleString()}
-                                    </div>
-                                    <div className="mt-0.5 text-[10px] text-gray-500">
-                                      赞赏
-                                    </div>
-                                  </div>
-                                  <div>
-                                    <div className="font-semibold text-black text-xl">
-                                      {(comments?.length || 0).toLocaleString()}
-                                    </div>
-                                    <div className="mt-0.5 text-[10px] text-gray-500">
-                                      回应
-                                    </div>
-                                  </div>
-                                  <div>
-                                    <div className="font-semibold text-black text-xl">
-                                      {topic.saves.toLocaleString()}
-                                    </div>
-                                    <div className="mt-0.5 text-[10px] text-gray-500">
-                                      收藏
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* 互动按钮 - 简洁设计 */}
-                          <div className="mb-6">
-                            <div className="grid grid-cols-12 gap-4">
-                              <div className="col-span-1" />
-                              <div className="col-span-11">
-                                <div className="flex gap-2.5">
-                                  {/* 赞赏按钮 */}
-                                  <motion.button
-                                    className={`group relative flex flex-1 items-center justify-center gap-2 overflow-hidden rounded-lg px-4 py-2 font-medium text-sm transition-all duration-300 ${
-                                      topic.isLiked
-                                        ? "bg-black text-white shadow-md"
-                                        : "border border-gray-200 bg-white text-gray-700 hover:border-gray-400 hover:shadow-sm"
-                                    }`}
-                                    disabled={postActions.isLoading}
-                                    onClick={handleLike}
-                                    whileHover={{ scale: 1.01 }}
-                                    whileTap={{ scale: 0.96 }}
-                                  >
-                                    {/* 微妙的背景效果 */}
-                                    {!topic.isLiked && (
-                                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-gray-50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                                    )}
-
-                                    <motion.div
-                                      animate={
-                                        topic.isLiked
-                                          ? { scale: [1, 1.2, 1] }
-                                          : {}
-                                      }
-                                      transition={{ duration: 0.3 }}
-                                    >
-                                      <Heart
-                                        className={`transition-all duration-200 ${
-                                          topic.isLiked
-                                            ? "fill-white stroke-white"
-                                            : "stroke-gray-600 group-hover:stroke-black"
-                                        }`}
-                                        size={16}
-                                        strokeWidth={2}
-                                      />
-                                    </motion.div>
-                                    <span className="relative z-10">
-                                      {topic.isLiked ? "已赞赏" : "赞赏"}
-                                    </span>
-                                  </motion.button>
-
-                                  {/* 收藏按钮 */}
-                                  <motion.button
-                                    className={`group relative flex flex-1 items-center justify-center gap-2 overflow-hidden rounded-lg px-4 py-2 font-medium text-sm transition-all duration-300 ${
-                                      topic.isSaved
-                                        ? "bg-black text-white shadow-md"
-                                        : "border border-gray-200 bg-white text-gray-700 hover:border-gray-400 hover:shadow-sm"
-                                    }`}
-                                    disabled={postActions.isLoading}
-                                    onClick={handleSave}
-                                    whileHover={{ scale: 1.01 }}
-                                    whileTap={{ scale: 0.96 }}
-                                  >
-                                    {/* 微妙的背景效果 */}
-                                    {!topic.isSaved && (
-                                      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-gray-50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-                                    )}
-
-                                    <motion.div
-                                      animate={
-                                        topic.isSaved
-                                          ? { scale: [1, 1.2, 1] }
-                                          : {}
-                                      }
-                                      transition={{ duration: 0.3 }}
-                                    >
-                                      <Bookmark
-                                        className={`transition-all duration-200 ${
-                                          topic.isSaved
-                                            ? "fill-white stroke-white"
-                                            : "stroke-gray-600 group-hover:stroke-black"
-                                        }`}
-                                        size={16}
-                                        strokeWidth={2}
-                                      />
-                                    </motion.div>
-                                    <span className="relative z-10">
-                                      {topic.isSaved ? "已收藏" : "收藏"}
-                                    </span>
-                                  </motion.button>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* 浮动爱心动画 */}
-                          <AnimatePresence>
-                            {!!showFloatingHearts && (
-                              <motion.div
-                                animate={{ opacity: 0, y: -40 }}
-                                className="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2"
-                                exit={{ opacity: 0 }}
-                                initial={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.8 }}
-                              >
-                                <div className="relative">
-                                  <Heart
-                                    className="fill-black text-black"
-                                    size={24}
-                                  />
-                                  <Heart
-                                    className="absolute -top-2 -right-2 fill-black/20 text-black/20"
-                                    size={16}
-                                  />
-                                  <Heart
-                                    className="absolute -bottom-1 -left-2 fill-black/10 text-black/10"
-                                    size={12}
-                                  />
-                                </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-
-                          {/* 评论区域 */}
-                          <CommentSection
-                            comments={comments || []}
-                            isLoading={commentsLoading}
-                            onCreateComment={handleSubmitComment}
-                            onCreateReply={handleSubmitReply}
-                            topicId={topicId}
-                          />
-                        </div>
-                      </ScrollArea>
                     </motion.div>
-                  </div>
-                )}
-              </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* 评论区域 */}
+                <CommentSection
+                  comments={comments || []}
+                  isLoading={commentsLoading}
+                  onCreateComment={handleSubmitComment}
+                  onCreateReply={handleSubmitReply}
+                />
+              </div>
             </div>
-          </>
-        )}
-      </AnimatePresence>
+          </motion.div>
+        </div>
+      )}
+    </>
+  );
+
+  return (
+    <>
+      {isPage ? (
+        <article
+          className={`mx-auto w-full px-3 py-5 sm:px-6 sm:py-7 ${hasImages ? "max-w-[144rem] lg:px-8 2xl:px-12" : "max-w-3xl"}`}
+          data-topic-detail-page
+        >
+          <div className="mb-3">
+            <Button
+              className="gap-1.5"
+              onClick={onClose}
+              type="button"
+              variant="ghost"
+            >
+              <ArrowLeft aria-hidden size={16} />
+              返回
+            </Button>
+          </div>
+          {detailContent}
+        </article>
+      ) : (
+        <AnimatePresence mode="wait">
+          {!!isOpen && (
+            <>
+              {/* 背景遮罩 */}
+              <motion.div
+                animate={{ opacity: 1 }}
+                className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-md"
+                exit={{ opacity: 0 }}
+                initial={{ opacity: 0 }}
+                key="backdrop"
+                onClick={onClose}
+                transition={{ duration: 0.2 }}
+              />
+
+              {/* 对话框内容 */}
+              <div
+                className="fixed inset-0 z-[60] flex items-center justify-center p-4"
+                key="dialog"
+              >
+                <motion.div
+                  animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+                  className={`bg-background relative w-full overflow-hidden rounded-lg border-0 shadow-2xl ${
+                    isLoading || error || !topic
+                      ? "max-h-[90vh] max-w-6xl"
+                      : hasImages
+                        ? `max-h-[calc(100dvh-2rem)] max-w-2xl lg:max-w-[104rem] lg:rounded-none lg:bg-transparent lg:shadow-none ${TOPIC_MEDIA_HEIGHT}`
+                        : "max-h-[calc(100dvh-2rem)] max-w-2xl"
+                  }`}
+                  exit={getInitialPosition()}
+                  initial={getInitialPosition()}
+                  onClick={(e) => e.stopPropagation()}
+                  transition={{
+                    damping: 30,
+                    opacity: { duration: 0.2 },
+                    stiffness: 300,
+                    type: "spring",
+                  }}
+                >
+                  {/* 隐藏的标题用于可访问性 */}
+                  <button
+                    aria-label="关闭"
+                    className={`focus-visible:ring-ring absolute top-3 right-3 z-20 grid size-9 cursor-pointer place-items-center rounded-full focus-visible:ring-2 ${
+                      hasImages && canReadTopic
+                        ? "lg:bg-muted lg:text-foreground lg:hover:bg-muted/70 bg-black/60 text-white hover:bg-black/80"
+                        : "bg-muted text-foreground hover:bg-muted/70"
+                    }`}
+                    onClick={onClose}
+                    type="button"
+                  >
+                    <X aria-hidden size={18} />
+                  </button>
+                  <div
+                    className={`max-h-[inherit] overflow-y-auto overscroll-contain ${hasImages && canReadTopic ? "lg:h-full lg:overflow-hidden" : ""}`}
+                    data-topic-dialog-scroll
+                  >
+                    {detailContent}
+                  </div>
+                </motion.div>
+              </div>
+            </>
+          )}
+        </AnimatePresence>
+      )}
 
       {/* 图片大图预览 */}
-      {!!topic?.images && (
+      {canReadTopic && !!topic?.images && (
         <ImagePreview
           images={topic.images}
           initialIndex={previewImageIndex}
@@ -801,7 +742,7 @@ export default function SimpleImageDetail({
         description="删除后将无法恢复，所有相关的评论和点赞也会一并删除。"
         onConfirm={handleDelete}
         onOpenChange={setShowDeleteConfirm}
-        open={showDeleteConfirm}
+        open={canReadTopic && showDeleteConfirm}
         title="确定要删除这条动态吗？"
         variant="destructive"
       />

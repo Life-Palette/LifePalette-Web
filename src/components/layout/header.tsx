@@ -41,7 +41,7 @@ export default function Header({
   // const { data: unreadCount = 0 } = useUnreadCount();
 
   return (
-    <header className="fixed top-0 right-0 left-0 z-50 border-border/40 border-b bg-background/80 backdrop-blur-xl transition-all duration-300 dark:border-white/5 dark:bg-background/80">
+    <header className="border-border/40 bg-background/80 dark:bg-background/80 fixed top-0 right-0 left-0 z-50 border-b backdrop-blur-xl transition-all duration-300 dark:border-white/5">
       <div className="container mx-auto px-4 py-5 md:px-8">
         <div className="flex items-center justify-between">
           {/* 移动端菜单 */}
@@ -58,12 +58,12 @@ export default function Header({
             preload="intent"
             to="/"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary shadow-sm transition-all duration-300 group-hover:rotate-[-10deg] group-hover:scale-110 group-hover:shadow-primary/25">
-              <span className="font-bold text-lg text-primary-foreground italic">
+            <div className="bg-primary group-hover:shadow-primary/25 flex h-9 w-9 items-center justify-center rounded-full shadow-sm transition-all duration-300 group-hover:scale-110 group-hover:rotate-[-10deg]">
+              <span className="text-primary-foreground text-lg font-bold italic">
                 L
               </span>
             </div>
-            <h1 className="font-bold text-2xl text-foreground tracking-tight transition-colors group-hover:text-primary">
+            <h1 className="text-foreground group-hover:text-primary text-2xl font-bold tracking-tight transition-colors">
               Life
             </h1>
           </Link>
@@ -73,11 +73,11 @@ export default function Header({
             <Link className="block" preload="intent" to="/search">
               <div className="group relative">
                 <Search
-                  className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 transform text-muted-foreground transition-colors group-focus-within:text-primary"
+                  className="text-muted-foreground group-focus-within:text-primary pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 transform transition-colors"
                   size={18}
                 />
                 <Input
-                  className="w-full rounded-full border-transparent bg-secondary/50 py-3 pr-4 pl-12 text-sm shadow-sm transition-all hover:bg-secondary/80 hover:shadow-md focus:border-primary/20 focus:bg-background focus:ring-2 focus:ring-primary/20 dark:border-white/5 dark:bg-white/10 dark:focus:bg-black/40 dark:hover:bg-white/15"
+                  className="bg-secondary/50 hover:bg-secondary/80 focus:border-primary/20 focus:bg-background focus:ring-primary/20 w-full rounded-full border-transparent py-3 pr-4 pl-12 text-sm shadow-sm transition-all hover:shadow-md focus:ring-2 dark:border-white/5 dark:bg-white/10 dark:hover:bg-white/15 dark:focus:bg-black/40"
                   placeholder="搜索有趣的内容..."
                   readOnly
                   type="text"
@@ -100,7 +100,7 @@ export default function Header({
                   target="_blank"
                 >
                   <Button
-                    className="h-9 w-9 rounded-full border border-border/50 bg-secondary/50 text-muted-foreground transition-all duration-200 hover:border-primary/30 hover:bg-secondary hover:text-foreground dark:bg-white/5 dark:hover:bg-white/10"
+                    className="border-border/50 bg-secondary/50 text-muted-foreground hover:border-primary/30 hover:bg-secondary hover:text-foreground h-9 w-9 rounded-full border transition-all duration-200 dark:bg-white/5 dark:hover:bg-white/10"
                     size="icon"
                     variant="ghost"
                   >
@@ -118,12 +118,12 @@ export default function Header({
               <TooltipTrigger asChild>
                 <Link preload="intent" to="/changelog">
                   <Button
-                    className="relative h-9 w-9 rounded-full border border-border/50 bg-secondary/50 text-muted-foreground transition-all duration-200 hover:border-primary/30 hover:bg-secondary hover:text-foreground dark:bg-white/5 dark:hover:bg-white/10"
+                    className="border-border/50 bg-secondary/50 text-muted-foreground hover:border-primary/30 hover:bg-secondary hover:text-foreground relative h-9 w-9 rounded-full border transition-all duration-200 dark:bg-white/5 dark:hover:bg-white/10"
                     size="icon"
                     variant="ghost"
                   >
                     <History size={18} />
-                    <span className="absolute -top-0.5 -right-0.5 h-2 w-2 animate-pulse rounded-full bg-primary" />
+                    <span className="bg-primary absolute -top-0.5 -right-0.5 h-2 w-2 animate-pulse rounded-full" />
                   </Button>
                 </Link>
               </TooltipTrigger>
@@ -164,7 +164,7 @@ export default function Header({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <Button
-                      className="h-9 w-9 rounded-full text-muted-foreground transition-all duration-200 hover:bg-destructive/10 hover:text-destructive dark:hover:bg-white/10 dark:hover:text-red-400"
+                      className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive h-9 w-9 rounded-full transition-all duration-200 dark:hover:bg-white/10 dark:hover:text-red-400"
                       disabled={logoutMutation.isPending}
                       onClick={handleLogout}
                       size="icon"
@@ -185,12 +185,12 @@ export default function Header({
                       search={{ userId: undefined }}
                       to="/profile"
                     >
-                      <Avatar className="h-9 w-9 cursor-pointer ring-2 ring-border transition-all duration-200 hover:scale-110 hover:ring-ring dark:ring-white/10 dark:hover:ring-primary/50">
+                      <Avatar className="ring-border hover:ring-ring dark:hover:ring-primary/50 h-9 w-9 cursor-pointer ring-2 transition-all duration-200 hover:scale-110 dark:ring-white/10">
                         <AvatarImage
                           alt={user?.name || "用户头像"}
                           src={getUserAvatar(user)}
                         />
-                        <AvatarFallback className="bg-muted font-medium text-muted-foreground text-sm dark:bg-white/10">
+                        <AvatarFallback className="bg-muted text-muted-foreground text-sm font-medium dark:bg-white/10">
                           {user?.name ? (
                             user.name.charAt(0).toUpperCase()
                           ) : (
@@ -207,7 +207,7 @@ export default function Header({
               </>
             ) : (
               <Button
-                className="rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground text-sm shadow-lg transition-all duration-200 hover:scale-105 hover:bg-primary/90 hover:shadow-xl"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-6 py-3 text-sm font-semibold shadow-lg transition-all duration-200 hover:scale-105 hover:shadow-xl"
                 onClick={onLogin}
               >
                 登录

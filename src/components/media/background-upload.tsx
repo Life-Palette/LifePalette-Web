@@ -1,6 +1,15 @@
 import { Camera, X } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
+import type { Area } from "react-easy-crop";
+import Cropper from "react-easy-crop";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   PROFILE_VALIDATION,
   VALIDATION_MESSAGES,
@@ -100,7 +109,7 @@ export default function BackgroundUpload({
   return (
     <>
       <div className="space-y-3">
-        <div className="relative h-48 w-full overflow-hidden rounded-lg border-2 border-border border-dashed bg-muted transition-colors hover:border-primary">
+        <div className="border-border bg-muted hover:border-primary relative h-48 w-full overflow-hidden rounded-lg border-2 border-dashed transition-colors">
           {displayBackground ? (
             <>
               <img
@@ -135,7 +144,7 @@ export default function BackgroundUpload({
             </>
           ) : (
             <button
-              className="flex h-full w-full flex-col items-center justify-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground flex h-full w-full flex-col items-center justify-center gap-2 transition-colors"
               onClick={handleClick}
               type="button"
             >
@@ -153,7 +162,7 @@ export default function BackgroundUpload({
           />
         </div>
         {!!error && (
-          <p className="text-center text-red-500 text-sm" role="alert">
+          <p className="text-center text-sm text-red-500" role="alert">
             {error}
           </p>
         )}
@@ -171,14 +180,6 @@ export default function BackgroundUpload({
 }
 
 // 背景图片裁剪对话框（16:9 比例）
-import Cropper, { type Area } from "react-easy-crop";
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
 interface BackgroundCropDialogProps {
   imageSrc: string;
@@ -313,7 +314,7 @@ function BackgroundCropDialog({
         </div>
 
         <div className="space-y-2">
-          <label className="font-medium text-sm" htmlFor="background-zoom">
+          <label className="text-sm font-medium" htmlFor="background-zoom">
             缩放
           </label>
           <input

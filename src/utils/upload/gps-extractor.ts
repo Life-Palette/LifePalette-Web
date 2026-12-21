@@ -19,7 +19,7 @@ interface ExifGPSValue {
 }
 
 const DMS_PATTERN =
-  /(-?\d+(?:\.\d+)?)\s*(?:deg|°)\s*(\d+(?:\.\d+)?)?\s*(?:['′’]|min)?\s*(\d+(?:\.\d+)?)?\s*(?:["″”]|sec)?\s*([NSEW])?/i;
+  /(?<degrees>-?\d+(?:\.\d+)?)\s*(?:deg|°)\s*(?<minutes>\d+(?:\.\d+)?)?\s*(?:['′’]|min)?\s*(?<seconds>\d+(?:\.\d+)?)?\s*(?:["″”]|sec)?\s*(?<direction>[NSEW])?/iu;
 
 /** 将 EXIF 常见的十进制、度分秒或数组格式统一成十进制度。 */
 function parseGPSCoordinate(value: unknown, reference: unknown): number | null {

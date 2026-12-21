@@ -42,9 +42,7 @@
 
 - 1343fb9: Publish the frontend container and deploy it only after a Changesets release.
 
-
 ## ...main
-
 
 ### 🚀 Features
 
@@ -60,7 +58,6 @@
 
 ## ...main
 
-
 ### 🚀 Features
 
 - LifePalette Web - Nuxt 4 Rewrite ([d3ab568](https://undefined/Life-Palette/LifePalette-Web/commit/d3ab568))
@@ -72,4 +69,3 @@
 ### ❤️ Contributors
 
 - IceyWu ([@Life-Palette](https://github.com/Life-Palette))
-

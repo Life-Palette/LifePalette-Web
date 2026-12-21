@@ -52,7 +52,7 @@ export function UploadOverlay({
                     strokeWidth={1.5}
                   />
                 </motion.div>
-                <p className="font-semibold text-base text-zinc-800 dark:text-zinc-100">
+                <p className="text-base font-semibold text-zinc-800 dark:text-zinc-100">
                   上传完成
                 </p>
               </div>
@@ -102,7 +102,7 @@ export function UploadOverlay({
                     />
                   </svg>
                   {/* 中心图标 */}
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+                  <div className="bg-primary/10 flex h-16 w-16 items-center justify-center rounded-full">
                     <Upload
                       className="text-primary"
                       size={28}
@@ -115,12 +115,12 @@ export function UploadOverlay({
                 <div className="flex flex-col items-center gap-1">
                   <motion.span
                     animate={{ opacity: 1 }}
-                    className="font-bold text-4xl text-zinc-800 tabular-nums dark:text-zinc-100"
+                    className="text-4xl font-bold text-zinc-800 tabular-nums dark:text-zinc-100"
                     initial={{ opacity: 0 }}
                     key={progress}
                   >
                     {progress}
-                    <span className="ml-0.5 font-normal text-xl text-zinc-400">
+                    <span className="ml-0.5 text-xl font-normal text-zinc-400">
                       %
                     </span>
                   </motion.span>

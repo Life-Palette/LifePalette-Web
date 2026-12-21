@@ -1,6 +1,7 @@
 /* biome-ignore-all lint/complexity/noExcessiveCognitiveComplexity: this existing integration requires the current implementation */
 import { AlertCircle, CheckCircle, Smile } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import type { FormEvent } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -103,7 +104,7 @@ function QRCodeOverlay({ status, onRefresh }: QRCodeOverlayProps) {
       <div className="relative z-10 flex flex-col items-center space-y-2">
         {config.icon}
         {!!config.text && (
-          <p className="font-medium text-sm text-white">{config.text}</p>
+          <p className="text-sm font-medium text-white">{config.text}</p>
         )}
       </div>
     </button>
@@ -303,7 +304,7 @@ export default function LoginModal({
     event: React.ChangeEvent<HTMLInputElement>
   ) => updateFormField("password_confirm", event.target.value);
   const handleCodeChange = (event: React.ChangeEvent<HTMLInputElement>) =>
-    updateFormField("code", event.target.value.replace(/\D/g, "").slice(0, 6));
+    updateFormField("code", event.target.value.replace(/\D/gu, "").slice(0, 6));
   const handleTabChange = (value: string) =>
     setLoginMethod(value as "account" | "qrcode");
   const handleQrRefresh = () => {
@@ -599,14 +600,14 @@ export default function LoginModal({
               </p>
 
               <button
-                className="relative h-[300px] w-[300px] cursor-pointer overflow-hidden rounded-lg border border-border transition-colors hover:border-primary"
+                className="border-border hover:border-primary relative h-[300px] w-[300px] cursor-pointer overflow-hidden rounded-lg border transition-colors"
                 onClick={handleQrRefresh}
                 title="点击刷新二维码"
                 type="button"
               >
                 {qrLoading || !qrImageUrl ? (
-                  <div className="absolute inset-0 flex items-center justify-center bg-muted">
-                    <div className="h-8 w-8 animate-spin rounded-full border-primary border-b-2" />
+                  <div className="bg-muted absolute inset-0 flex items-center justify-center">
+                    <div className="border-primary h-8 w-8 animate-spin rounded-full border-b-2" />
                   </div>
                 ) : (
                   <>

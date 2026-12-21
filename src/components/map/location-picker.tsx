@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
-import MapEmbed, { type MapLocation } from "@/components/map/map-embed";
+import type { MapLocation } from "@/components/map/map-embed";
+import MapEmbed from "@/components/map/map-embed";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,

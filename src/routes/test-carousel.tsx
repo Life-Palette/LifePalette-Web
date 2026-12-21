@@ -50,10 +50,10 @@ function TestCarouselPage() {
 
   return (
     <div className="flex h-screen flex-col bg-black">
-      <div className="flex items-center gap-4 border-gray-800 border-b p-4">
+      <div className="flex items-center gap-4 border-b border-gray-800 p-4">
         <span className="font-bold text-white">Carousel 调试</span>
-        {!!title && <span className="text-gray-400 text-sm">{title}</span>}
-        <span className="text-gray-500 text-xs">
+        {!!title && <span className="text-sm text-gray-400">{title}</span>}
+        <span className="text-xs text-gray-500">
           {currentIndex + 1} / {images.length}
         </span>
       </div>

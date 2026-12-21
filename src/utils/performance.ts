@@ -37,7 +37,7 @@ class PerformanceMonitor {
    * 开始监控
    */
   start() {
-    if (!this.isSupported()) {
+    if (!PerformanceMonitor.isSupported()) {
       console.warn("Performance monitoring is not supported in this browser");
       return;
     }
@@ -69,7 +69,7 @@ class PerformanceMonitor {
   /**
    * 检查浏览器支持
    */
-  private isSupported(): boolean {
+  private static isSupported(): boolean {
     return "PerformanceObserver" in window;
   }
 

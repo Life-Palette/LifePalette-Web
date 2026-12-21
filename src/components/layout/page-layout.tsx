@@ -1,4 +1,5 @@
-import { type ReactNode, useCallback, useState } from "react";
+import type { ReactNode } from "react";
+import { useCallback, useState } from "react";
 import LoginModal from "@/components/auth/login-modal";
 import BackToTop from "@/components/common/back-to-top";
 import FloatingNavBar from "@/components/layout/floating-nav-bar";
@@ -19,6 +20,7 @@ interface PageLayoutProps {
   authFallback?: ReactNode;
   children: ReactNode;
   requireAuth?: boolean;
+  showFloatingNav?: boolean;
   title?: string;
 }
 
@@ -26,6 +28,7 @@ export default function PageLayout({
   activeTab,
   children,
   requireAuth = false,
+  showFloatingNav = true,
   authFallback,
 }: PageLayoutProps) {
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
@@ -42,12 +45,16 @@ export default function PageLayout({
     return (
       <>
         <Header activeTab={activeTab} onLogin={handleLogin} />
-        <main className="min-h-screen pt-20 pb-24">
+        <main
+          className={`min-h-screen pt-20 ${showFloatingNav ? "pb-24" : "pb-8"}`}
+        >
           <div className="container mx-auto px-4 py-8 sm:px-6 lg:px-8">
             {authFallback}
           </div>
         </main>
-        <FloatingNavBar activeTab={activeTab} onLogin={handleLogin} />
+        {!!showFloatingNav && (
+          <FloatingNavBar activeTab={activeTab} onLogin={handleLogin} />
+        )}
         <LoginModal
           isOpen={isLoginModalOpen}
           onClose={handleCloseLogin}
@@ -61,9 +68,15 @@ export default function PageLayout({
     <>
       <Header activeTab={activeTab} onLogin={handleLogin} />
 
-      <main className="min-h-screen pt-20 pb-24">{children}</main>
+      <main
+        className={`min-h-screen pt-20 ${showFloatingNav ? "pb-24" : "pb-8"}`}
+      >
+        {children}
+      </main>
 
-      <FloatingNavBar activeTab={activeTab} onLogin={handleLogin} />
+      {!!showFloatingNav && (
+        <FloatingNavBar activeTab={activeTab} onLogin={handleLogin} />
+      )}
 
       <LoginModal
         isOpen={isLoginModalOpen}

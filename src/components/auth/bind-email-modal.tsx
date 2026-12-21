@@ -1,5 +1,6 @@
 import { Mail } from "lucide-react";
-import { type ChangeEvent, useCallback, useState } from "react";
+import type { ChangeEvent } from "react";
+import { useCallback, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,7 +22,7 @@ interface BindEmailModalProps {
   onSuccess: () => void;
 }
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 
 export default function BindEmailModal({
   isOpen,
@@ -41,7 +42,7 @@ export default function BindEmailModal({
   );
   const handleCodeChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
-      setCode(event.target.value.replace(/\D/g, "").slice(0, 6));
+      setCode(event.target.value.replace(/\D/gu, "").slice(0, 6));
     },
     []
   );
@@ -132,7 +133,7 @@ export default function BindEmailModal({
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Mail className="h-5 w-5 text-primary" />
+            <Mail className="text-primary h-5 w-5" />
             {MESSAGES.EMAIL_BIND.TITLE}
           </DialogTitle>
           <DialogDescription>

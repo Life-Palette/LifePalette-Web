@@ -23,9 +23,9 @@ function ChangelogPage() {
   }, [data]);
 
   return (
-    <div className="mx-auto min-h-screen max-w-3xl bg-background">
+    <div className="bg-background mx-auto min-h-screen max-w-3xl">
       {/* 页面头部 */}
-      <div className="sticky top-0 z-10 border-border border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <div className="border-border bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-10 border-b backdrop-blur">
         <div className="flex items-center gap-3 px-4 py-4">
           <Link to="/">
             <Button className="h-8 w-8" size="icon" variant="ghost">
@@ -33,8 +33,8 @@ function ChangelogPage() {
             </Button>
           </Link>
           <div className="flex items-center gap-2">
-            <History className="h-5 w-5 text-primary" />
-            <h1 className="font-semibold text-foreground text-xl">更新日志</h1>
+            <History className="text-primary h-5 w-5" />
+            <h1 className="text-foreground text-xl font-semibold">更新日志</h1>
           </div>
         </div>
       </div>

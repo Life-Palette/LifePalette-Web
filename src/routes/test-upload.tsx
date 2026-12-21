@@ -11,13 +11,13 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { type ChangeEvent, type DragEvent, useMemo, useState } from "react";
+import type { ChangeEvent, DragEvent } from "react";
+import { useMemo, useState } from "react";
 import { useFileUpload } from "@/hooks/use-file-upload";
-import { DEFAULT_UPLOAD_OPTIONS, type UploadedFile } from "@/services/upload";
-import {
-  extractGPSFromImage,
-  type GPSCoordinates,
-} from "@/utils/upload/gps-extractor";
+import type { UploadedFile } from "@/services/upload";
+import { DEFAULT_UPLOAD_OPTIONS } from "@/services/upload";
+import type { GPSCoordinates } from "@/utils/upload/gps-extractor";
+import { extractGPSFromImage } from "@/utils/upload/gps-extractor";
 
 interface SelectedFile {
   file: File;
@@ -107,12 +107,12 @@ function TestUploadPage() {
   return (
     <main className="min-h-screen bg-[#f6f7f8] px-4 py-8 text-[#1f2933] sm:px-8">
       <div className="mx-auto max-w-4xl">
-        <header className="border-[#d9dee3] border-b pb-5">
-          <p className="text-[#64748b] text-sm">本地测试</p>
-          <h1 className="mt-2 font-semibold text-2xl tracking-tight">
+        <header className="border-b border-[#d9dee3] pb-5">
+          <p className="text-sm text-[#64748b]">本地测试</p>
+          <h1 className="mt-2 text-2xl font-semibold tracking-tight">
             上传组件测试
           </h1>
-          <p className="mt-2 text-[#64748b] text-sm">
+          <p className="mt-2 text-sm text-[#64748b]">
             测试文件选择、媒体分析、EXIF GPS 读取和上传完成接口。
           </p>
         </header>
@@ -121,18 +121,18 @@ function TestUploadPage() {
           aria-labelledby="select-heading"
           className="mt-6 rounded-lg border border-[#d9dee3] bg-white"
         >
-          <div className="border-[#e5e7eb] border-b px-5 py-4">
-            <h2 className="font-medium text-base" id="select-heading">
+          <div className="border-b border-[#e5e7eb] px-5 py-4">
+            <h2 className="text-base font-medium" id="select-heading">
               选择文件
             </h2>
-            <p className="mt-1 text-[#64748b] text-sm">
+            <p className="mt-1 text-sm text-[#64748b]">
               支持 JPG、PNG、MP4、MOV，文件将按原始大小上传。
             </p>
           </div>
 
           <div className="p-5">
             <label
-              className={`flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed px-4 text-center transition-colors focus-within:outline-2 focus-within:outline-[#2563eb] focus-within:outline-offset-2 ${isDragging ? "border-[#2563eb] bg-[#eff6ff]" : "border-[#b8c1cc] bg-[#fafafa] hover:border-[#64748b] hover:bg-[#f8fafc]"}`}
+              className={`flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed px-4 text-center transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#2563eb] ${isDragging ? "border-[#2563eb] bg-[#eff6ff]" : "border-[#b8c1cc] bg-[#fafafa] hover:border-[#64748b] hover:bg-[#f8fafc]"}`}
               onDragEnter={(event) => {
                 event.preventDefault();
                 setIsDragging(true);
@@ -153,10 +153,10 @@ function TestUploadPage() {
                 className="h-6 w-6 text-[#64748b]"
                 strokeWidth={1.7}
               />
-              <span className="mt-3 font-medium text-sm">
+              <span className="mt-3 text-sm font-medium">
                 点击选择文件，或将文件拖到这里
               </span>
-              <span className="mt-1 text-[#64748b] text-xs">
+              <span className="mt-1 text-xs text-[#64748b]">
                 文件只会先在浏览器读取元数据
               </span>
             </label>
@@ -175,12 +175,12 @@ function TestUploadPage() {
                     />
                     <div className="min-w-0 flex-1">
                       <p
-                        className="truncate font-medium text-sm"
+                        className="truncate text-sm font-medium"
                         title={item.file.name}
                       >
                         {item.file.name}
                       </p>
-                      <p className="mt-1 text-[#64748b] text-xs">
+                      <p className="mt-1 text-xs text-[#64748b]">
                         {item.readingGPS
                           ? "正在读取 GPS…"
                           : item.gps
@@ -207,17 +207,17 @@ function TestUploadPage() {
           aria-labelledby="upload-heading"
           className="mt-5 rounded-lg border border-[#d9dee3] bg-white"
         >
-          <div className="flex flex-col gap-4 border-[#e5e7eb] border-b px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-4 border-b border-[#e5e7eb] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="font-medium text-base" id="upload-heading">
+              <h2 className="text-base font-medium" id="upload-heading">
                 执行上传
               </h2>
-              <p className="mt-1 text-[#64748b] text-sm">
+              <p className="mt-1 text-sm text-[#64748b]">
                 上传时会把读取到的经纬度一并发送给服务端。
               </p>
             </div>
             <button
-              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-[#2563eb] px-4 py-2 font-medium text-sm text-white transition-colors hover:bg-[#1d4ed8] focus-visible:outline-2 focus-visible:outline-[#2563eb] focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:bg-[#cbd5e1]"
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-md bg-[#2563eb] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563eb] disabled:cursor-not-allowed disabled:bg-[#cbd5e1]"
               disabled={selectedFiles.length === 0 || uploadState.isUploading}
               onClick={handleUpload}
               type="button"
@@ -249,13 +249,13 @@ function TestUploadPage() {
               className="m-5 rounded-md border border-[#f1b8b2] bg-[#fff5f4] p-4 text-[#b42318]"
               role="alert"
             >
-              <p className="font-medium text-sm">上传失败</p>
+              <p className="text-sm font-medium">上传失败</p>
               <p className="mt-1 text-xs">{uploadState.error.message}</p>
             </div>
           )}
           {uploadedFiles.length > 0 && (
             <div className="m-5 rounded-md border border-[#b7dec8] bg-[#f2fbf5] p-4">
-              <p className="font-medium text-[#166534] text-sm">服务端返回</p>
+              <p className="text-sm font-medium text-[#166534]">服务端返回</p>
               {uploadedFiles.map((file) => (
                 <div className="mt-3 flex gap-2 text-sm" key={file.uid}>
                   <MapPin
@@ -264,7 +264,7 @@ function TestUploadPage() {
                   />
                   <div>
                     <p className="font-medium">{file.name}</p>
-                    <p className="mt-1 text-[#166534] text-xs">
+                    <p className="mt-1 text-xs text-[#166534]">
                       {file.address || "服务端未返回地址"}
                     </p>
                   </div>
@@ -281,8 +281,8 @@ function TestUploadPage() {
 function Status({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-h-20 p-4">
-      <p className="text-[#64748b] text-xs">{label}</p>
-      <p className="mt-2 truncate font-medium text-sm" title={value}>
+      <p className="text-xs text-[#64748b]">{label}</p>
+      <p className="mt-2 truncate text-sm font-medium" title={value}>
         {value}
       </p>
     </div>

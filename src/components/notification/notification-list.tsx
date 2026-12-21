@@ -72,7 +72,7 @@ export default function NotificationList({
   // 初始加载状态
   if (isLoading && notifications.length === 0) {
     return (
-      <div className="divide-y divide-border">
+      <div className="divide-border divide-y">
         {[1, 2, 3, 4, 5].map((skeletonId) => (
           <NotificationSkeleton key={skeletonId} />
         ))}
@@ -84,10 +84,10 @@ export default function NotificationList({
   if (notifications.length === 0 && !isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-20">
-        <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-muted">
+        <div className="bg-muted mb-4 flex h-20 w-20 items-center justify-center rounded-full">
           <Bell className="text-muted-foreground" size={40} />
         </div>
-        <p className="mb-2 font-medium text-foreground text-lg">暂无通知</p>
+        <p className="text-foreground mb-2 text-lg font-medium">暂无通知</p>
         <p className="text-muted-foreground text-sm">
           当有人与你的内容互动时，通知会显示在这里
         </p>

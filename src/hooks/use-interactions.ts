@@ -1,7 +1,10 @@
+import { debounce } from "@iceywu/utils";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useMemo, useRef } from "react";
 import { toast } from "sonner";
 import { queryKeys } from "@/constants/query-keys";
 import { collectionsApi, likesApi } from "@/services/api";
+import { useIsAuthenticated } from "./use-auth";
 
 /** 点赞/取消点赞 — 全局唯一实现 */
 export const useLikeTopic = () => {
@@ -47,10 +50,6 @@ export const useCollectTopic = () => {
 };
 
 // ============ 防抖封装 ============
-
-import { debounce } from "@iceywu/utils";
-import { useCallback, useMemo, useRef } from "react";
-import { useIsAuthenticated } from "./use-auth";
 
 /** 带防抖的点赞/收藏操作，用于卡片列表和详情页 */
 export function usePostActions(

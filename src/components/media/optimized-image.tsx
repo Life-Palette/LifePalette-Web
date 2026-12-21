@@ -19,6 +19,7 @@ interface OptimizedImageProps {
   noResize?: boolean; // 是否跳过尺寸缩放（详情页使用）
   objectFit?: "contain" | "cover" | "fill" | "none" | "scale-down";
   onClick?: () => void;
+  onImageDimensions?: (width: number, height: number) => void;
   onLoad?: () => void; // 图片加载完成回调
   onProgress?: (progress: {
     loaded: number;
@@ -35,7 +36,9 @@ interface OptimizedImageProps {
 
 interface EosImageElement extends HTMLElement {
   onerror: (() => void) | null;
-  onload: (() => void) | null;
+  onload:
+    | ((event: CustomEvent<{ width?: number; height?: number }>) => void)
+    | null;
   onprogress: ((event: CustomEvent) => void) | null;
 }
 
@@ -107,6 +110,7 @@ export default function OptimizedImage({
   quality = 70,
   noResize = false,
   onLoad,
+  onImageDimensions,
   onProgress,
   _showProgress = false,
 }: OptimizedImageProps) {
@@ -156,10 +160,18 @@ export default function OptimizedImage({
     );
   }
 
-  const handleLoad = useCallback(() => {
-    setLoadingState("loaded");
-    onLoad?.();
-  }, [onLoad]);
+  const handleLoad = useCallback(
+    (event: CustomEvent<{ width?: number; height?: number }>) => {
+      setLoadingState("loaded");
+      const realWidth = event.detail?.width || image.width;
+      const realHeight = event.detail?.height || image.height;
+      if (realWidth > 0 && realHeight > 0) {
+        onImageDimensions?.(realWidth, realHeight);
+      }
+      onLoad?.();
+    },
+    [onLoad, onImageDimensions, image.width, image.height]
+  );
 
   const handleError = useCallback(() => {
     setLoadingState("error");

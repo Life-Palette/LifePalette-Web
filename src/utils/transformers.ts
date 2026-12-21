@@ -2,16 +2,22 @@
 import type { Post, PostImage } from "@/types";
 import { getUserAvatar } from "@/utils/avatar";
 
+import { readImageMarkers } from "@/utils/image-markers";
+
 /** 将 Go 后端话题数据转换为前端 Post 类型 */
 export function transformTopic(t: any): Post {
   const fileList = t.files || t.fileList || [];
   const images: PostImage[] = fileList.map((item: any) => {
     const f = item.file || item;
     return {
+      imageMarkers: readImageMarkers(f.image_markers),
       blurhash: f.blurhash || "",
       height: f.height || 0,
       name: f.name || "",
-      sec_uid: f.uid,
+      lat: typeof f.lat === "number" ? f.lat : undefined,
+      lng: typeof f.lng === "number" ? f.lng : undefined,
+      sec_uid: f.uid ?? f.sec_uid,
+      showInTopic: item.show_in_topic ?? f.show_in_topic,
       type: f.type || "image/jpeg",
       url: f.url,
       videoSrc: f.live_photo_video?.url || null,
@@ -19,9 +25,12 @@ export function transformTopic(t: any): Post {
     };
   });
 
-  const tags = (t.tags || t.topicTags || []).map((item: any) =>
-    item.tag ? item.tag.title : item.title
-  );
+  const tags = (t.tags || t.topicTags || []).map((item: any) => {
+    if (typeof item === "string") {
+      return item;
+    }
+    return item.tag ? item.tag.title : item.title;
+  });
 
   const user = t.user || {};
   const avatar = getUserAvatar(user);

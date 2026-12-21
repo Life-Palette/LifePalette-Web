@@ -53,7 +53,6 @@ interface CommentSectionProps {
     content: string,
     replyToUserId?: number
   ) => Promise<void>;
-  topicId: number;
 }
 
 // 回复项组件
@@ -90,22 +89,22 @@ function ReplyItem({
     >
       <Avatar className="h-6 w-6 flex-shrink-0 rounded-full">
         <AvatarImage alt={reply.user.name} src={getUserAvatar(reply.user)} />
-        <AvatarFallback className="bg-gray-200 text-[10px] text-gray-600">
+        <AvatarFallback className="bg-muted text-muted-foreground text-[10px]">
           {reply.user.name.charAt(0)}
         </AvatarFallback>
       </Avatar>
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2">
-          <span className="font-medium text-gray-900 text-xs">
+          <span className="text-foreground text-xs font-medium">
             {reply.user.name}
           </span>
-          <span className="text-[11px] text-gray-400">
+          <span className="text-muted-foreground text-[11px]">
             {formatRelativeTime(reply.createdAt)}
           </span>
           {!!isOwnReply && (
             <>
               <button
-                className="flex h-5 w-5 items-center justify-center p-0 text-gray-400 opacity-0 transition-all hover:text-red-500 group-hover:opacity-100"
+                className="text-muted-foreground flex h-5 w-5 items-center justify-center p-0 opacity-0 transition-all group-hover:opacity-100 hover:text-red-500"
                 onClick={() => setShowDeleteConfirm(true)}
                 type="button"
               >
@@ -123,7 +122,7 @@ function ReplyItem({
             </>
           )}
         </div>
-        <p className="break-words text-gray-700 text-xs leading-relaxed">
+        <p className="text-foreground text-xs leading-relaxed break-words">
           {reply.content}
         </p>
       </div>
@@ -193,7 +192,7 @@ function CommentItem({
   return (
     <motion.div
       animate={{ opacity: 1, y: 0 }}
-      className="group border-gray-100 border-b py-4 last:border-0"
+      className="group border-border/60 border-b py-4 last:border-0"
       initial={{ opacity: 0, y: 10 }}
       transition={{ delay: idx * 0.05 }}
     >
@@ -203,17 +202,17 @@ function CommentItem({
             alt={comment.user.name}
             src={getUserAvatar(comment.user)}
           />
-          <AvatarFallback className="bg-gray-200 text-gray-600 text-xs">
+          <AvatarFallback className="bg-muted text-muted-foreground text-xs">
             {comment.user.name.charAt(0)}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="font-medium text-gray-900 text-sm">
+              <span className="text-foreground text-sm font-medium">
                 {comment.user.name}
               </span>
-              <span className="text-gray-400 text-xs">
+              <span className="text-muted-foreground text-xs">
                 {formatRelativeTime(comment.createdAt)}
               </span>
             </div>
@@ -221,7 +220,7 @@ function CommentItem({
             {!!isOwnComment && (
               <>
                 <Button
-                  className="h-6 w-6 p-0 text-gray-400 opacity-0 transition-all hover:text-red-500 group-hover:opacity-100"
+                  className="text-muted-foreground h-6 w-6 p-0 opacity-0 transition-all group-hover:opacity-100 hover:text-red-500"
                   onClick={() => setShowDeleteConfirm(true)}
                   size="sm"
                   variant="ghost"
@@ -240,7 +239,7 @@ function CommentItem({
               </>
             )}
           </div>
-          <p className="mb-2 break-words text-gray-700 text-sm leading-relaxed">
+          <p className="text-foreground mb-2 text-sm leading-relaxed break-words">
             {comment.content}
           </p>
 
@@ -281,11 +280,11 @@ function CommentItem({
           {!!replyingTo && (
             <motion.div
               animate={{ height: "auto", opacity: 1 }}
-              className="mt-2.5 space-y-2 rounded-lg border border-gray-200 bg-gray-50 p-3"
+              className="border-border bg-muted/40 mt-2.5 space-y-2 rounded-lg border p-3"
               initial={{ height: 0, opacity: 0 }}
             >
               <Textarea
-                className="min-h-[50px] resize-none border-0 bg-white text-sm focus-visible:ring-1 focus-visible:ring-gray-300"
+                className="bg-background focus-visible:ring-ring min-h-[50px] resize-none border-0 text-sm focus-visible:ring-1"
                 onChange={(e) => setReplyText(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
@@ -297,7 +296,7 @@ function CommentItem({
                 value={replyText}
               />
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-gray-400">
+                <span className="text-muted-foreground text-[11px]">
                   {replyText.length}/1000
                 </span>
                 <div className="flex gap-2">
@@ -333,12 +332,12 @@ function CommentItem({
           {!!isExpanded && (
             <motion.div
               animate={{ height: "auto", opacity: 1 }}
-              className="mt-3 overflow-hidden rounded-lg bg-muted/20 px-3"
+              className="bg-muted/20 mt-3 overflow-hidden rounded-lg px-3"
               initial={{ height: 0, opacity: 0 }}
               transition={{ duration: 0.3 }}
             >
               {replies.length > 0 ? (
-                <div className="divide-y divide-border/30">
+                <div className="divide-border/30 divide-y">
                   {replies.map((reply: CommentReply, replyIdx: number) => (
                     <ReplyItem
                       currentUserId={currentUserId}
@@ -391,62 +390,15 @@ export default function CommentSection({
   };
 
   return (
-    <div className="space-y-6 pb-6">
-      <div className="border-gray-200 border-t pt-8">
-        <div className="mb-6 flex items-center justify-between">
-          <h3 className="font-semibold text-black text-lg">
-            评论{" "}
-            <span className="ml-2 text-base text-gray-500">
-              {comments?.length || 0}
-            </span>
-          </h3>
-          <div className="flex gap-1">
-            <div className="h-[1px] w-8 bg-black" />
-            <div className="h-[1px] w-3 bg-gray-400" />
-            <div className="h-[1px] w-1 bg-gray-300" />
-          </div>
-        </div>
+    <div className="border-border space-y-3 border-t pt-4" data-topic-comments>
+      <div className="flex items-center justify-between">
+        <h3 className="text-foreground text-sm font-semibold">
+          评论{" "}
+          <span className="text-muted-foreground ml-1 text-xs">
+            {comments?.length || 0}
+          </span>
+        </h3>
       </div>
-
-      {isAuthenticated ? (
-        <div className="space-y-3 rounded-lg border border-gray-200 bg-white p-3.5">
-          <Textarea
-            className="min-h-[70px] resize-none border-0 bg-transparent text-black text-sm placeholder:text-gray-400 focus:outline-none focus-visible:ring-0"
-            onChange={(e) => setCommentText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-                e.preventDefault();
-                handleSubmitComment();
-              }
-            }}
-            placeholder="添加评论..."
-            value={commentText}
-          />
-          <div className="flex items-center justify-between border-gray-100 border-t pt-3">
-            <span className="font-mono text-gray-400 text-xs">
-              {commentText.length}/1000
-            </span>
-            <Button
-              disabled={!commentText.trim() || isSubmitting}
-              onClick={handleSubmitComment}
-              size="sm"
-            >
-              {isSubmitting ? <LoadingSpinner size="sm" /> : "发布"}
-            </Button>
-          </div>
-        </div>
-      ) : (
-        <div className="rounded-lg border border-gray-200 bg-gray-50 py-12 text-center">
-          <div className="mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full border border-gray-300 bg-white">
-            <MessageCircle
-              className="text-gray-400"
-              size={20}
-              strokeWidth={1.5}
-            />
-          </div>
-          <p className="font-light text-gray-600 text-sm">登录后参与讨论</p>
-        </div>
-      )}
 
       <div>
         {isLoading ? (
@@ -467,11 +419,42 @@ export default function CommentSection({
             ))}
           </div>
         ) : (
-          <div className="rounded-lg border border-gray-200 border-dashed bg-gray-50 py-12 text-center">
-            <div className="mb-2 font-semibold text-3xl text-gray-300">0</div>
-            <p className="font-light text-gray-500 text-sm">暂无评论</p>
-            <p className="mt-1 text-gray-400 text-xs">成为第一个分享想法的人</p>
+          <p className="text-muted-foreground text-sm">还没有评论</p>
+        )}
+      </div>
+      <div data-topic-comment-actions>
+        {isAuthenticated ? (
+          <div className="border-border bg-background space-y-3 rounded-lg border p-3.5">
+            <Textarea
+              className="text-foreground placeholder:text-muted-foreground min-h-[70px] resize-none border-0 bg-transparent text-sm focus:outline-none focus-visible:ring-0"
+              onChange={(e) => setCommentText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+                  e.preventDefault();
+                  handleSubmitComment();
+                }
+              }}
+              placeholder="添加评论..."
+              value={commentText}
+            />
+            <div className="border-border/60 flex items-center justify-between border-t pt-3">
+              <span className="text-muted-foreground font-mono text-xs">
+                {commentText.length}/1000
+              </span>
+              <Button
+                disabled={!commentText.trim() || isSubmitting}
+                onClick={handleSubmitComment}
+                size="sm"
+              >
+                {isSubmitting ? <LoadingSpinner size="sm" /> : "发布"}
+              </Button>
+            </div>
           </div>
+        ) : (
+          <p className="text-muted-foreground flex items-center gap-2 text-sm">
+            <MessageCircle aria-hidden size={16} />
+            登录后参与讨论
+          </p>
         )}
       </div>
     </div>

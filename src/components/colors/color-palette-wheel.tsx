@@ -1,7 +1,9 @@
 import { Copy, ImageIcon } from "lucide-react";
-import { type MouseEvent, useCallback, useMemo, useState } from "react";
+import type { MouseEvent } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
-import { type ColorItem, getLuminance } from "./types";
+import type { ColorItem } from "./types";
+import { getLuminance } from "./types";
 
 interface ColorPaletteWheelProps {
   colors: ColorItem[];
@@ -81,8 +83,8 @@ export default function ColorPaletteWheel({
         />
 
         {/* 外层装饰环 */}
-        <div className="absolute inset-2 rounded-full bg-gradient-to-br from-muted/80 to-muted/40 p-[2px] shadow-2xl shadow-black/10">
-          <div className="h-full w-full rounded-full bg-background/95 backdrop-blur-xl" />
+        <div className="from-muted/80 to-muted/40 absolute inset-2 rounded-full bg-gradient-to-br p-[2px] shadow-2xl shadow-black/10">
+          <div className="bg-background/95 h-full w-full rounded-full backdrop-blur-xl" />
         </div>
 
         {/* 颜色块排列 - 双层圆形布局 */}
@@ -116,7 +118,7 @@ export default function ColorPaletteWheel({
                   "hover:z-30 hover:scale-[1.3]",
                   isHovered && "z-30 scale-[1.3]",
                   isSelected &&
-                    "z-30 scale-[1.2] ring-[3px] ring-primary ring-offset-2 ring-offset-background"
+                    "ring-primary ring-offset-background z-30 scale-[1.2] ring-[3px] ring-offset-2"
                 )}
                 data-color-id={color.id}
                 key={color.id}
@@ -158,7 +160,7 @@ export default function ColorPaletteWheel({
           >
             <span
               className={cn(
-                "font-bold font-mono text-[13px] tracking-wider",
+                "font-mono text-[13px] font-bold tracking-wider",
                 centerTextColor
               )}
             >
@@ -184,7 +186,7 @@ export default function ColorPaletteWheel({
       </div>
 
       {/* 底部提示 */}
-      <p className="mt-2 text-center text-[11px] text-muted-foreground/60">
+      <p className="text-muted-foreground/60 mt-2 text-center text-[11px]">
         点击色块探索 · 点击中心复制
       </p>
     </div>

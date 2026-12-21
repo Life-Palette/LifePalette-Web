@@ -1,6 +1,7 @@
 import type { PostImage } from "@/types";
 
-const HEX_COLOR_PATTERN = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i;
+const HEX_COLOR_PATTERN =
+  /^#?(?<red>[a-f\d]{2})(?<green>[a-f\d]{2})(?<blue>[a-f\d]{2})$/iu;
 
 // 颜色项类型
 export interface ColorItem {
