@@ -33,7 +33,7 @@ Keep photos from a walk on your photo wall, or write a topic about a trip. When 
 
 ## Local development
 
-This repository is the **desktop web app**. The mobile H5 and WeChat Mini Program source is in [Life-Palette/weapp](https://github.com/Life-Palette/weapp).
+This repository contains the desktop web frontend.
 
 Use Node.js 24 and the pnpm version pinned in [package.json](./package.json):
 
@@ -44,14 +44,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:9531](http://localhost:9531/). To use the local API and map app, create `.env.development.local` in the repository root:
-
-```dotenv
-VITE_API_BASE_URL=http://127.0.0.1:9530/api/v1
-VITE_MAP_BASE_URL=http://localhost:9533
-```
-
-Start the local services from [Server](https://github.com/Life-Palette/server) and [Maps](https://github.com/Life-Palette/map). Restart the web development server after editing the environment file. See [the configuration example](./.env.example) for other settings.
+Open [localhost:9531](http://localhost:9531/) after starting the development server.
 
 | Command                                                     | Purpose                                               |
 | ----------------------------------------------------------- | ----------------------------------------------------- |
@@ -65,10 +58,10 @@ Start the local services from [Server](https://github.com/Life-Palette/server) a
 
 - `src/routes` and `src/pages`: Routes and pages, including topic details and editing.
 - `src/components` and `src/hooks`: Media previews, the photo wall, map embeds, and their interactions.
-- `src/services` and `src/config`: API, uploads, and environment configuration.
+- `src/services`: Data requests and uploads.
 - `scripts`: Local regression tests.
 
-**Stack:** React, TypeScript, Vite, TanStack Router, Query, Form and Virtual, Tailwind CSS, and Radix UI. Rich text uses Plate and Slate. The media UI uses [EOS](https://github.com/IceyWu/eos) and [LifePalette UI](https://github.com/Life-Palette/packages).
+**Stack:** React, TypeScript, Vite, TanStack Router, Query, Form and Virtual, Tailwind CSS, and Radix UI. Rich text uses Plate and Slate. The media UI uses EOS and LifePalette UI.
 
 [Changelog](./CHANGELOG.md) · [Releases](https://github.com/Life-Palette/LifePalette-Web/releases) · [Legacy Vue source](https://github.com/Life-Palette/LifePalette-Web/tree/vue)
 

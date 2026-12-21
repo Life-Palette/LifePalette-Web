@@ -33,7 +33,7 @@
 
 ## 本地开发
 
-本仓库维护 **桌面 Web**。手机 H5 和微信小程序的源码位于 [Life-Palette/weapp](https://github.com/Life-Palette/weapp)。
+本仓库维护拾色的桌面 Web 前端。
 
 使用 Node.js 24 和 [package.json](./package.json) 指定的 pnpm 版本：
 
@@ -44,14 +44,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-默认打开 [localhost:9531](http://localhost:9531/)。要连本地后端和地图，在仓库根目录创建 `.env.development.local`：
-
-```dotenv
-VITE_API_BASE_URL=http://127.0.0.1:9530/api/v1
-VITE_MAP_BASE_URL=http://localhost:9533
-```
-
-分别启动 [Server](https://github.com/Life-Palette/server) 和 [Maps](https://github.com/Life-Palette/map) 的本地服务。改完环境变量后重启 Web，其他变量见 [配置示例](./.env.example)。
+启动后打开 [localhost:9531](http://localhost:9531/)。
 
 | 命令                                                        | 用途                         |
 | ----------------------------------------------------------- | ---------------------------- |
@@ -65,10 +58,10 @@ VITE_MAP_BASE_URL=http://localhost:9533
 
 - `src/routes`、`src/pages`：路由与页面，包括话题详情和发布编辑。
 - `src/components`、`src/hooks`：媒体预览、照片墙、地图嵌入及交互逻辑。
-- `src/services`、`src/config`：API、上传和环境配置。
+- `src/services`：数据请求和上传。
 - `scripts`：本地回归测试。
 
-**技术栈：** React、TypeScript、Vite；TanStack Router、Query、Form 与 Virtual；Tailwind CSS、Radix UI；富文本由 Plate 和 Slate 提供。媒体界面使用 [EOS](https://github.com/IceyWu/eos) 和 [LifePalette UI](https://github.com/Life-Palette/packages)。
+**技术栈：** React、TypeScript、Vite；TanStack Router、Query、Form 与 Virtual；Tailwind CSS、Radix UI；富文本由 Plate 和 Slate 提供。媒体界面使用 EOS 和 LifePalette UI。
 
 [更新日志](./CHANGELOG.md) · [发布记录](https://github.com/Life-Palette/LifePalette-Web/releases) · [旧版 Vue 源码](https://github.com/Life-Palette/LifePalette-Web/tree/vue)
 
