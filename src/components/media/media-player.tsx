@@ -32,10 +32,11 @@ export default function MediaPlayer({
   const isVideoFile = isVideo(media);
   const isLivePhotoFile = isLivePhoto(media);
   const [markerRatio, setMarkerRatio] = useState<number>();
-  const handleImageDimensions = useCallback(
-    (width: number, height: number) => setMarkerRatio(width / height),
-    []
-  );
+  const handleImageDimensions = useCallback((width: number, height: number) => {
+    if (width > 0 && height > 0) {
+      setMarkerRatio(width / height);
+    }
+  }, []);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState(false);
   const [videoPlaying, setVideoPlaying] = useState(false);
@@ -204,6 +205,9 @@ export default function MediaPlayer({
           isActive={isActive}
           onDurationChange={onDurationChange}
           onEnded={onEnded}
+          onImageDimensions={
+            media.imageMarkers?.length ? handleImageDimensions : undefined
+          }
           onPhotoLoad={onImageLoad}
         />
       )}
@@ -228,7 +232,6 @@ export default function MediaPlayer({
       {isActive &&
         !error &&
         !isVideoFile &&
-        !isLivePhotoFile &&
         !!markerRatio &&
         !!media.imageMarkers?.length && (
           <ImageMarkerOverlay

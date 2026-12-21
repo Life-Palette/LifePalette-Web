@@ -2,6 +2,7 @@ import { registerComponents } from "@eosjs/ui";
 import type { Ref } from "react";
 import {
   useCallback,
+  useEffect,
   useImperativeHandle,
   useMemo,
   useRef,
@@ -17,6 +18,25 @@ import {
 
 registerComponents();
 
+const slideControls = '.live-photo-badge, [role="menu"], [data-detail-marker]';
+const livePhotoHoldMs = 2000;
+const openLiveMenu = '.live-photo-badge[aria-expanded="true"]';
+
+function findSlideControl(target: EventTarget | null) {
+  return target instanceof Element ? target.closest(slideControls) : null;
+}
+
+function isVideoStillPlaying(video: HTMLVideoElement | null | undefined) {
+  return video && !(video.paused || video.ended || video.error);
+}
+
+interface SlideTiming {
+  durationMs: number;
+  isLivePhoto: boolean;
+}
+
+type MediaId = PostImage["sec_uid"];
+
 type CarouselElement = HTMLElement & {
   next: () => void;
   prev: () => void;
@@ -30,7 +50,6 @@ type CarouselElement = HTMLElement & {
   stopSlideProgress: () => void;
   pauseSlideProgress: () => void;
   resumeSlideProgress: () => void;
-  setSlideLoading: (loading: boolean) => void;
   updateProgress: (progress: number) => void;
 };
 
@@ -64,15 +83,130 @@ const MediaCarousel = ({
 }: MediaCarouselProps & { ref?: Ref<MediaCarouselRef> }) => {
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const carouselRef = useRef<CarouselElement>(null);
-  const pausedMarkerMediaRef = useRef<string | null>(null);
-  const progressStartedForRef = useRef<string | number | null>(null);
-  const pendingMediaIdRef = useRef<string | number | null>(null);
-  const loadedImagesRef = useRef(new Set<string | number>());
-  const mediaDurationsRef = useRef(new Map<string | number, number>());
+  const activeIndexRef = useRef(initialIndex);
+  const markerDetailsMediaRef = useRef<string | null>(null);
+  const hoveredControlRef = useRef<Element | null>(null);
+  const progressHeldRef = useRef(false);
+  const waitingForLiveEndRef = useRef<MediaId | null>(null);
+  const liveEndedAtRef = useRef<number | null>(null);
+  const liveTailRef = useRef<{
+    remaining: number;
+    startedAt: number;
+    timer?: ReturnType<typeof setTimeout>;
+  } | null>(null);
+  const progressRunRef = useRef<{ mediaId: MediaId } | null>(null);
+  const pendingMediaIdRef = useRef<MediaId | null>(null);
+  const readyTimingRef = useRef(new Map<MediaId, SlideTiming>());
+
+  const clearLiveTail = useCallback(() => {
+    clearTimeout(liveTailRef.current?.timer);
+    liveTailRef.current = null;
+    liveEndedAtRef.current = null;
+    waitingForLiveEndRef.current = null;
+  }, []);
+
+  const resetSlideTiming = useCallback(() => {
+    clearLiveTail();
+    progressRunRef.current = null;
+    pendingMediaIdRef.current = null;
+  }, [clearLiveTail]);
+
+  const syncProgressHold = useCallback(() => {
+    const carousel = carouselRef.current;
+    const run = progressRunRef.current;
+    if (!(carousel && run)) {
+      return;
+    }
+    const { mediaId } = run;
+    const slide = carousel.children.item(activeIndexRef.current);
+    const held =
+      markerDetailsMediaRef.current === mediaId ||
+      !!slide?.contains(hoveredControlRef.current) ||
+      !!slide?.querySelector(openLiveMenu);
+    const tail = liveTailRef.current;
+    if (tail) {
+      if (held && tail.timer !== undefined) {
+        clearTimeout(tail.timer);
+        tail.timer = undefined;
+        tail.remaining = Math.max(
+          0,
+          tail.remaining - (performance.now() - tail.startedAt)
+        );
+      } else if (!held && tail.timer === undefined) {
+        tail.startedAt = performance.now();
+        tail.timer = setTimeout(() => {
+          if (liveTailRef.current === tail && progressRunRef.current === run) {
+            clearLiveTail();
+            progressRunRef.current = null;
+            carousel.next();
+          }
+        }, tail.remaining);
+      }
+      return;
+    }
+    if (held === progressHeldRef.current) {
+      return;
+    }
+    progressHeldRef.current = held;
+    if (held) {
+      carousel.pauseSlideProgress();
+    } else {
+      carousel.resumeSlideProgress();
+    }
+  }, [clearLiveTail]);
+
+  useEffect(() => {
+    const carousel = carouselRef.current;
+    if (!carousel) {
+      return;
+    }
+
+    const onPointerOver = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") {
+        hoveredControlRef.current = findSlideControl(event.target);
+        syncProgressHold();
+      }
+    };
+    const onPointerOut = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") {
+        hoveredControlRef.current = findSlideControl(event.relatedTarget);
+        syncProgressHold();
+      }
+    };
+
+    // The Live Photo library owns menu visibility, including Escape and outside clicks.
+    const menuObserver = new MutationObserver(syncProgressHold);
+    menuObserver.observe(carousel, {
+      attributeFilter: ["aria-expanded"],
+      subtree: true,
+    });
+    carousel.addEventListener("pointerover", onPointerOver);
+    carousel.addEventListener("pointerout", onPointerOut);
+
+    return () => {
+      menuObserver.disconnect();
+      carousel.removeEventListener("pointerover", onPointerOver);
+      carousel.removeEventListener("pointerout", onPointerOut);
+      hoveredControlRef.current = null;
+      resetSlideTiming();
+    };
+  }, [resetSlideTiming, syncProgressHold]);
+
+  const holdFinishedProgress = useCallback(
+    (remaining: number) => {
+      if (liveTailRef.current) {
+        return;
+      }
+      liveTailRef.current = { remaining, startedAt: 0 };
+      carouselRef.current?.updateProgress(100);
+      syncProgressHold();
+    },
+    [syncProgressHold]
+  );
 
   const startSlideProgress = useCallback(
-    (duration: number, mediaId: string | number) => {
-      if (images.length <= 1 || progressStartedForRef.current === mediaId) {
+    (timing: SlideTiming, mediaId: MediaId) => {
+      if (images.length <= 1 || progressRunRef.current?.mediaId === mediaId) {
         return;
       }
 
@@ -81,19 +215,39 @@ const MediaCarousel = ({
         return;
       }
 
-      progressStartedForRef.current = mediaId;
+      const run = { mediaId };
+      progressRunRef.current = run;
+      progressHeldRef.current = false;
       carousel.startSlideProgress({
-        duration,
+        duration: timing.durationMs,
         onComplete: () => {
-          progressStartedForRef.current = null;
+          if (progressRunRef.current !== run) {
+            return;
+          }
+          if (timing.isLivePhoto) {
+            const video = carousel.children
+              .item(activeIndexRef.current)
+              ?.querySelector("video");
+            if (isVideoStillPlaying(video)) {
+              waitingForLiveEndRef.current = mediaId;
+              return;
+            }
+            const endedAt = liveEndedAtRef.current;
+            if (endedAt !== null) {
+              const remaining = livePhotoHoldMs - (performance.now() - endedAt);
+              if (remaining > 0) {
+                holdFinishedProgress(remaining);
+                return;
+              }
+            }
+          }
+          progressRunRef.current = null;
           carousel.next();
         },
       });
-      if (pausedMarkerMediaRef.current === mediaId) {
-        carousel.pauseSlideProgress();
-      }
+      syncProgressHold();
     },
-    [images.length]
+    [holdFinishedProgress, images.length, syncProgressHold]
   );
 
   // 暴露控制方法
@@ -101,25 +255,30 @@ const MediaCarousel = ({
     goTo: (i: number) => carouselRef.current?.goTo(i),
     next: () => carouselRef.current?.next(),
     pause: () => {
+      resetSlideTiming();
       carouselRef.current?.pause();
       carouselRef.current?.stopSlideProgress();
     },
     play: () => carouselRef.current?.play(),
     prev: () => carouselRef.current?.prev(),
-    stopProgress: () => carouselRef.current?.stopSlideProgress(),
+    stopProgress: () => {
+      resetSlideTiming();
+      carouselRef.current?.stopSlideProgress();
+    },
   }));
 
   const handleChange = useCallback(
     (e: Event) => {
       const idx = (e as CustomEvent).detail?.currentIndex ?? 0;
+      resetSlideTiming();
+      activeIndexRef.current = idx;
       setCurrentIndex(idx);
-      if (pausedMarkerMediaRef.current !== images[idx]?.sec_uid) {
-        pausedMarkerMediaRef.current = null;
+      if (markerDetailsMediaRef.current !== images[idx]?.sec_uid) {
+        markerDetailsMediaRef.current = null;
       }
-      progressStartedForRef.current = null;
       onIndexChange?.(idx);
     },
-    [images, onIndexChange]
+    [images, onIndexChange, resetSlideTiming]
   );
 
   const handleSlideActive = useCallback(
@@ -131,59 +290,28 @@ const MediaCarousel = ({
         return;
       }
 
+      resetSlideTiming();
+      activeIndexRef.current = index ?? 0;
       setCurrentIndex(index ?? 0);
       carousel.stopSlideProgress();
-      progressStartedForRef.current = null;
-      pendingMediaIdRef.current = null;
 
-      if (checkIsVideo(image) || checkIsLivePhoto(image)) {
-        const duration = mediaDurationsRef.current.get(image.sec_uid);
-        if (duration) {
-          startSlideProgress(duration, image.sec_uid);
-          return;
-        }
-
+      const timing = readyTimingRef.current.get(image.sec_uid);
+      if (timing) {
+        startSlideProgress(timing, image.sec_uid);
+      } else {
         pendingMediaIdRef.current = image.sec_uid;
-        return;
       }
-
-      if (loadedImagesRef.current.has(image.sec_uid)) {
-        startSlideProgress(imageDuration, image.sec_uid);
-        return;
-      }
-
-      pendingMediaIdRef.current = image.sec_uid;
     },
-    [imageDuration, images, startSlideProgress]
+    [images, resetSlideTiming, startSlideProgress]
   );
 
-  const handleImageLoad = useCallback(
-    (mediaId: number | string) => {
-      loadedImagesRef.current.add(mediaId);
-      if (pendingMediaIdRef.current !== mediaId) {
-        return;
+  const handleMediaReady = useCallback(
+    (mediaId: MediaId, timing: SlideTiming) => {
+      readyTimingRef.current.set(mediaId, timing);
+      if (pendingMediaIdRef.current === mediaId) {
+        pendingMediaIdRef.current = null;
+        startSlideProgress(timing, mediaId);
       }
-
-      pendingMediaIdRef.current = null;
-      startSlideProgress(imageDuration, mediaId);
-    },
-    [imageDuration, startSlideProgress]
-  );
-
-  const handleDurationChange = useCallback(
-    (mediaId: number | string, duration: number) => {
-      if (!Number.isFinite(duration) || duration <= 0) {
-        return;
-      }
-
-      const durationInMilliseconds = duration * 1000;
-      mediaDurationsRef.current.set(mediaId, durationInMilliseconds);
-      if (pendingMediaIdRef.current !== mediaId) {
-        return;
-      }
-
-      pendingMediaIdRef.current = null;
-      startSlideProgress(durationInMilliseconds, mediaId);
     },
     [startSlideProgress]
   );
@@ -191,17 +319,60 @@ const MediaCarousel = ({
   const handleMarkerDetailsOpenChange = useCallback(
     (mediaId: string, open: boolean) => {
       if (open) {
-        pausedMarkerMediaRef.current = mediaId;
-        carouselRef.current?.pauseSlideProgress();
-      } else if (pausedMarkerMediaRef.current === mediaId) {
-        pausedMarkerMediaRef.current = null;
-        carouselRef.current?.resumeSlideProgress();
+        markerDetailsMediaRef.current = mediaId;
+      } else if (markerDetailsMediaRef.current === mediaId) {
+        markerDetailsMediaRef.current = null;
       }
+      syncProgressHold();
     },
-    []
+    [syncProgressHold]
   );
 
-  const handleVideoEnded = useCallback(() => undefined, []);
+  const holdAfterLivePlayback = useCallback(
+    (mediaId: MediaId) => {
+      if (
+        images[activeIndexRef.current]?.sec_uid !== mediaId ||
+        progressRunRef.current?.mediaId !== mediaId
+      ) {
+        return;
+      }
+
+      liveEndedAtRef.current = performance.now();
+      if (waitingForLiveEndRef.current === mediaId) {
+        waitingForLiveEndRef.current = null;
+        holdFinishedProgress(livePhotoHoldMs);
+      }
+    },
+    [holdFinishedProgress, images]
+  );
+
+  useEffect(() => {
+    const carousel = carouselRef.current;
+    if (!carousel) {
+      return;
+    }
+
+    // If playback was stopped manually or failed after the timer expired,
+    // release that wait without treating it as a completed playback.
+    const onLiveStopped = (event: Event) => {
+      const slide = carousel.children.item(activeIndexRef.current);
+      const mediaId = progressRunRef.current?.mediaId ?? null;
+      if (
+        waitingForLiveEndRef.current === mediaId &&
+        mediaId !== null &&
+        event.target instanceof HTMLVideoElement &&
+        slide?.contains(event.target)
+      ) {
+        holdAfterLivePlayback(mediaId);
+      }
+    };
+    carousel.addEventListener("pause", onLiveStopped, true);
+    carousel.addEventListener("error", onLiveStopped, true);
+    return () => {
+      carousel.removeEventListener("pause", onLiveStopped, true);
+      carousel.removeEventListener("error", onLiveStopped, true);
+    };
+  }, [holdAfterLivePlayback]);
 
   const handleSlideClick = useCallback(
     (e: CustomEvent) => {
@@ -215,17 +386,40 @@ const MediaCarousel = ({
 
   const mediaCallbacks = useMemo(
     () =>
-      images.map((image) => ({
-        onDurationChange: (duration: number) =>
-          handleDurationChange(image.sec_uid, duration),
-        onImageLoad: () => handleImageLoad(image.sec_uid),
-        onMarkerDetailsOpenChange: (open: boolean) =>
-          handleMarkerDetailsOpenChange(image.sec_uid, open),
-      })),
+      images.map((image) => {
+        const { sec_uid: mediaId } = image;
+        const isLivePhoto = checkIsLivePhoto(image);
+        const isTimedMedia = isLivePhoto || checkIsVideo(image);
+        return {
+          onDurationChange: (seconds: number) => {
+            if (isTimedMedia && Number.isFinite(seconds) && seconds > 0) {
+              handleMediaReady(mediaId, {
+                durationMs:
+                  seconds * 1000 + (isLivePhoto ? livePhotoHoldMs : 0),
+                isLivePhoto,
+              });
+            }
+          },
+          onEnded: isLivePhoto
+            ? () => holdAfterLivePlayback(mediaId)
+            : undefined,
+          // A Live Photo's cover must never start the still-photo timer.
+          onImageLoad: isTimedMedia
+            ? undefined
+            : () =>
+                handleMediaReady(mediaId, {
+                  durationMs: imageDuration,
+                  isLivePhoto: false,
+                }),
+          onMarkerDetailsOpenChange: (open: boolean) =>
+            handleMarkerDetailsOpenChange(mediaId, open),
+        };
+      }),
     [
-      handleDurationChange,
-      handleImageLoad,
+      handleMediaReady,
       handleMarkerDetailsOpenChange,
+      holdAfterLivePlayback,
+      imageDuration,
       images,
     ]
   );
@@ -295,7 +489,7 @@ const MediaCarousel = ({
                   isPlaying={index === currentIndex}
                   media={image}
                   onDurationChange={mediaCallbacks[index].onDurationChange}
-                  onEnded={handleVideoEnded}
+                  onEnded={mediaCallbacks[index].onEnded}
                   onImageLoad={mediaCallbacks[index]?.onImageLoad}
                   onMarkerDetailsOpenChange={
                     mediaCallbacks[index]?.onMarkerDetailsOpenChange

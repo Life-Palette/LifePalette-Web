@@ -10,6 +10,7 @@ interface LivePhotoPlayerProps {
   onCanPlay?: () => void;
   onDurationChange?: (duration: number) => void;
   onEnded?: () => void;
+  onImageDimensions?: (width: number, height: number) => void;
   onPhotoLoad?: () => void;
 }
 
@@ -21,6 +22,7 @@ export default function LivePhotoPlayer({
   onDurationChange,
   onEnded,
   onPhotoLoad,
+  onImageDimensions,
   onCanPlay,
 }: LivePhotoPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -61,7 +63,8 @@ export default function LivePhotoPlayer({
         onEnded() {
           onEnded?.();
         },
-        onPhotoLoad() {
+        onPhotoLoad(_event, photo) {
+          onImageDimensions?.(photo.naturalWidth, photo.naturalHeight);
           onPhotoLoad?.();
         },
         // @ts-expect-error - live-photo 库的 onVideoLoad 实际上会传递 duration 参数
@@ -83,7 +86,19 @@ export default function LivePhotoPlayer({
       console.error("Failed to create LivePhotoViewer:", error);
     }
 
+    // EOS handles the native slide click before React's delegated handlers.
+    const isolateControlClick = (event: MouseEvent) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('.live-photo-badge, [role="menu"]')
+      ) {
+        event.stopPropagation();
+      }
+    };
+    container.addEventListener("click", isolateControlClick);
+
     return () => {
+      container.removeEventListener("click", isolateControlClick);
       viewerRef.current?.destroy();
       // 清理时清空容器
       if (container) {
@@ -99,6 +114,7 @@ export default function LivePhotoPlayer({
     onDurationChange,
     onEnded,
     onPhotoLoad,
+    onImageDimensions,
     onCanPlay,
   ]);
 

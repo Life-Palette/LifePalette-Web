@@ -113,21 +113,15 @@ export default function SimpleImageDetail({
       to: "/topics/$secUid" as const,
       params: { secUid: topicId },
     };
-    if (!isPage) {
-      onClose();
-      navigate({ ...destination, state: { fromTopicDialog: true } });
-      return;
-    }
-
     const { href } = router.buildLocation(destination);
     const url = new URL(href, window.location.origin).href;
     if (!navigator.clipboard?.writeText) {
-      toast.error("复制失败，请从地址栏复制链接");
+      toast.error("复制链接失败，请检查浏览器剪贴板权限");
       return;
     }
     void navigator.clipboard.writeText(url).then(
       () => toast.success("已复制动态链接"),
-      () => toast.error("复制失败，请从地址栏复制链接")
+      () => toast.error("复制链接失败，请检查浏览器剪贴板权限")
     );
   };
 
@@ -440,15 +434,14 @@ export default function SimpleImageDetail({
 
               <div className="flex shrink-0 items-center gap-1">
                 <button
-                  aria-label="分享"
-                  className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs"
+                  aria-label="复制分享链接"
+                  className="text-muted-foreground hover:bg-muted hover:text-foreground grid size-8 cursor-pointer place-items-center rounded-md"
                   data-topic-share
                   onClick={handleShare}
-                  title={isPage ? "复制动态链接" : "打开可分享的动态详情"}
+                  title="复制分享链接"
                   type="button"
                 >
-                  <Share2 aria-hidden size={15} />
-                  分享
+                  <Share2 aria-hidden size={14} strokeWidth={1.5} />
                 </button>
                 {!!user?.id &&
                   !!topic.author.id &&

@@ -15,6 +15,11 @@ import { useEffect, useMemo, useState } from "react";
 import type { ViewerItem } from "viewer-pro";
 import MapEmbed from "@/components/map/map-embed";
 import { filesApi } from "@/services/api";
+import {
+  formatAperture,
+  formatExposureTime,
+  formatFocalLength,
+} from "@/utils/photo-exif-display";
 import { readPhotoLocation } from "@/utils/photo-location";
 
 interface FileDetailsResponse {
@@ -121,10 +126,12 @@ function ParamCell({
   label: string;
 }) {
   return (
-    <div className="flex items-center gap-2 bg-white/[0.03] p-2.5">
+    <div className="flex min-w-0 items-center gap-2 bg-white/[0.03] p-2.5">
       <span className="shrink-0 text-blue-400">{icon}</span>
       <div>
-        <div className="text-sm font-semibold text-slate-100">{value}</div>
+        <div className="text-sm font-semibold break-all text-slate-100 tabular-nums">
+          {value}
+        </div>
         <div className="text-[10px] text-slate-500 uppercase">{label}</div>
       </div>
     </div>
@@ -222,8 +229,10 @@ export default function ImageInfoPanel({
     );
   }
 
-  const hasParams =
-    detail.fNumber || detail.exposureTime || detail.iso || detail.focalLength;
+  const aperture = formatAperture(detail.fNumber);
+  const exposureTime = formatExposureTime(detail.exposureTime);
+  const focalLength = formatFocalLength(detail.focalLength);
+  const hasParams = aperture || exposureTime || detail.iso || focalLength;
   const location = readPhotoLocation(detail);
   const sortedColors = detail.colors?.slice().sort((a, b) => a.rank - b.rank);
 
@@ -250,18 +259,18 @@ export default function ImageInfoPanel({
         {/* 拍摄参数 2x2 网格 */}
         {!!hasParams && (
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[10px] bg-white/[0.06]">
-            {!!detail.fNumber && (
+            {!!aperture && (
               <ParamCell
                 icon={<Aperture size={14} />}
                 label="光圈"
-                value={`f/${detail.fNumber}`}
+                value={aperture}
               />
             )}
-            {!!detail.exposureTime && (
+            {!!exposureTime && (
               <ParamCell
                 icon={<Timer size={14} />}
                 label="快门"
-                value={`${detail.exposureTime}s`}
+                value={exposureTime}
               />
             )}
             {!!detail.iso && (
@@ -271,11 +280,11 @@ export default function ImageInfoPanel({
                 value={String(detail.iso)}
               />
             )}
-            {!!detail.focalLength && (
+            {!!focalLength && (
               <ParamCell
                 icon={<Focus size={14} />}
                 label="焦距"
-                value={`${detail.focalLength}mm`}
+                value={focalLength}
               />
             )}
           </div>
@@ -366,8 +375,9 @@ export default function ImageInfoPanel({
                 mode="point"
               />
             </div>
-            <div className="mt-1.5 text-center font-mono text-[10px] text-slate-600">
-              {location.lat.toFixed(6)}, {location.lng.toFixed(6)}
+            <div className="mt-1.5 flex flex-wrap justify-center gap-x-3 text-[10px] text-slate-400 tabular-nums">
+              <span>纬度 {location.lat.toFixed(6)}</span>
+              <span>经度 {location.lng.toFixed(6)}</span>
             </div>
           </div>
         )}

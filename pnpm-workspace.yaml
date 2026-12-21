@@ -52,7 +52,9 @@ minimumReleaseAgeExclude:
   - "@tanstack/virtual-core@3.17.1"
   - radix-ui@1.6.0
   - lucide-react@1.47.0
-  - "@life-palette/ui@0.1.0"
+  - "@life-palette/ui@0.1.0 || 0.1.1"
+
+  - viewer-pro@0.2.2
 
 overrides:
   "@expo/fingerprint>minimatch": 11.0.19
