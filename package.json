@@ -33,7 +33,7 @@
     "preview": "vite preview",
     "release:tag": "changeset tag",
     "ui:add": "pnpm dlx shadcn@latest add",
-    "version": "changeset version"
+    "version": "changeset version && biome format --write CHANGELOG.md package.json"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
