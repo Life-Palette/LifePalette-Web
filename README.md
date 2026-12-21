@@ -1,259 +1,75 @@
 <div align="center">
 
-<img src="./public/logo.jpg" alt="LifePalette Logo" width="120" height="120" style="border-radius: 20px;">
+<img src="./public/logo.jpg" alt="拾色 Life 标志" width="96" height="96">
 
 # LifePalette 拾色
 
-**以色彩为笔，以轨迹为墨，绘制专属于你的人生画卷**
+**以色彩为笔，以轨迹为墨。**
 
-[![在线体验](https://img.shields.io/badge/在线体验-lpalette.cn-ff6b6b?style=for-the-badge)](https://lpalette.cn)
-[![备用地址](https://img.shields.io/badge/备用地址-Netlify-00C7B7?style=for-the-badge)](https://lifepalette-web.netlify.app)
+[![Web：lpalette.cn](https://img.shields.io/badge/Web-lpalette.cn-536574?style=flat-square)](https://lpalette.cn/)
+[![手机 H5：h5.lpalette.cn](https://img.shields.io/badge/H5-h5.lpalette.cn-647F73?style=flat-square)](https://h5.lpalette.cn/)
+![微信小程序：拾色Life](https://img.shields.io/badge/WeChat-%E6%8B%BE%E8%89%B2Life-4B8065?style=flat-square)
 
-简体中文 | [English](./README_EN.md)
+**小程序入口：** 打开微信，搜索 **拾色Life**。
 
-<br>
+简体中文 · [English](./README_EN.md)
 
 </div>
 
----
-
 ## 关于拾色
 
-生活是一幅画，而你是唯一的画师。
+拾色用照片、颜色和地点记录日常。可以把一次散步的照片留在照片墙，也可以为一段旅程写一篇话题。想回看时，不必记住拍摄日期：从一种颜色出发，或到地图上找那个地方。
 
-**拾色**不只是一个记录工具，它是你的**私人色彩博物馆**、**足迹地图**和**记忆档案馆**。每一张照片都有它独特的色彩故事，每一个地点都承载着特别的回忆——拾色帮你把这些碎片编织成一幅完整的人生画卷。
+## 主要功能
 
-> _"当你回顾自己的照片库，看到的不再只是图片，而是一场穿越时光的色彩之旅。"_
+| 功能           | 可以做什么                                                                                     |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| **颜色画廊**   | 从照片提取主色调，用颜色轮盘查看分布，按颜色浏览照片。                                         |
+| **照片墙**     | 批量上传照片，逐张调整可见性和地理位置，或在图片上加文字标记。                                 |
+| **话题动态**   | 用富文本或 Markdown 组织图文，加入视频和标签。公开话题有独立分享链接，也支持评论、赞赏和收藏。 |
+| **足迹地图**   | 把有定位的照片放回地图，查看聚合足迹和行程路线，按需导出足迹海报。                             |
+| **媒体预览**   | 查看图片元数据和 EXIF，播放 Live Photo，放大照片时查看图上标记。                               |
+| **个人与创作** | 自定义个人空间，查看记录统计，切换明暗主题；编辑时可用 AI 续写或润色。                         |
 
-> ⚠️ **版本说明**：当前主分支已采用 **React** 重构。原 [Vue 版本](https://github.com/Life-Palette/LifePalette-Web/tree/vue) 不再维护。
+## 本地开发
 
----
+本仓库维护 **桌面 Web**。手机 H5 和微信小程序的源码位于 [Life-Palette/weapp](https://github.com/Life-Palette/weapp)。
 
-## 功能一览
-
-| 功能         | 亮点                             |
-| ------------ | -------------------------------- |
-| **颜色画廊** | 智能提色、色彩轮盘、按色浏览     |
-| **话题动态** | 富文本编辑、多媒体融合、社交互动 |
-| **地图轨迹** | 自动定位、智能聚合、海报导出     |
-| **AI 助手**  | 智能续写、文本润色、灵感激发     |
-| **个人空间** | 个性定制、数据统计、扫码登录     |
-
----
-
-## 使用场景
-
-- **环游世界** — 照片自动标记地点，生成专属旅行足迹图
-- **日常点滴** — 美食、风景、心情，配上文字就是一篇微日记
-- **年度回顾** — 按颜色浏览，发现这一年的主色调
-- **成长记录** — 统计数据可视化，见证自己的创作历程
-
----
-
-## 功能详情
-
-<details>
-<summary><b>🎨 颜色画廊</b></summary>
-
-- 自动从图片中提取主色调
-- 颜色轮盘直观展示色彩分布
-- 按色彩筛选浏览照片
-- 网格/列表视图灵活切换
-</details>
-
-<details>
-<summary><b>📝 话题动态</b></summary>
-
-- 富文本 + Markdown 编辑器
-- 图片、视频、Live Photo 上传
-- 点赞、收藏、评论互动
-- 标签分类管理
-</details>
-
-<details>
-<summary><b>🗺️ 地图轨迹</b></summary>
-
-- 交互式地图与足迹展示
-- 照片自动定位标记
-- 轨迹记录与导出
-- 生成精美足迹海报
-</details>
-
-<details>
-<summary><b>🤖 AI 智能助手</b></summary>
-
-- 智能续写（停止输入 1.5 秒后自动联想）
-- 文本润色与优化
-- Ghost Text 实时提示
-</details>
-
-<details>
-<summary><b>🖼️ 媒体管理</b></summary>
-
-- 浏览器端媒体元数据与颜色分析
-- Blurhash 优雅加载
-- Live Photo 播放
-- EXIF 元数据提取
-</details>
-
-<details>
-<summary><b>👤 用户系统</b></summary>
-
-- 扫码登录
-- 个人资料定制
-- 深色/浅色主题
-- 数据统计
-</details>
-
-## 🛠️ 技术栈
-
-<table>
-  <tr>
-    <td align="center" width="96">
-      <img
-        src="https://skillicons.dev/icons?i=react"
-        width="48"
-        height="48"
-        alt="React"
-      >
-      <br>React
-    </td>
-    <td align="center" width="96">
-      <img
-        src="https://skillicons.dev/icons?i=ts"
-        width="48"
-        height="48"
-        alt="TypeScript"
-      >
-      <br>TypeScript
-    </td>
-    <td align="center" width="96">
-      <img
-        src="https://skillicons.dev/icons?i=vite"
-        width="48"
-        height="48"
-        alt="Vite"
-      >
-      <br>Vite
-    </td>
-    <td align="center" width="96">
-      <img
-        src="https://skillicons.dev/icons?i=tailwind"
-        width="48"
-        height="48"
-        alt="TailwindCSS"
-      >
-      <br>TailwindCSS
-    </td>
-    <td align="center" width="96">
-      <img
-        src="https://avatars.githubusercontent.com/u/72518640?s=200&v=4"
-        width="48"
-        height="48"
-        alt="TanStack"
-      >
-      <br>TanStack
-    </td>
-    <td align="center" width="96">
-      <img
-        src="https://avatars.githubusercontent.com/u/75042455?s=200&v=4"
-        width="48"
-        height="48"
-        alt="Radix UI"
-      >
-      <br>Radix UI
-    </td>
-  </tr>
-</table>
-
-| 分类         | 技术                                                                                                                                                                                                                                                                                                                            |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **核心框架** | [React](https://react.dev/) · [TypeScript](https://www.typescriptlang.org/) · [Vite](https://vitejs.dev/)                                                                                                                                                                                                                       |
-| **路由状态** | [@tanstack/react-router](https://tanstack.com/router) · [@tanstack/react-query](https://tanstack.com/query) · [@tanstack/react-form](https://tanstack.com/form) · [@tanstack/react-virtual](https://tanstack.com/virtual)                                                                                                       |
-| **UI 样式**  | [TailwindCSS](https://tailwindcss.com/) · [Radix UI](https://www.radix-ui.com/) · [Lucide React](https://lucide.dev/) · [Framer Motion](https://www.framer.com/motion/) · [sonner](https://sonner.emilkowal.ski/)                                                                                                               |
-| **富文本**   | [Plate.js](https://platejs.org/) · [Slate](https://docs.slatejs.org/)                                                                                                                                                                                                                                                           |
-| **地图展示** | 交互式地图、照片定位与旅行足迹                                                                                                                                                                                                                                                                                                  |
-| **实时通讯** | [Socket.io Client](https://socket.io/)                                                                                                                                                                                                                                                                                          |
-| **媒体处理** | [react-easy-crop](https://github.com/ricardo-ch/react-easy-crop) · [live-photo](https://www.npmjs.com/package/live-photo)                                                                                                                                                                                                       |
-| **拖拽排序** | [@dnd-kit/core](https://dndkit.com/) · [@dnd-kit/sortable](https://dndkit.com/)                                                                                                                                                                                                                                                 |
-| **工具库**   | [Zod](https://zod.dev/) · [DOMPurify](https://github.com/cure53/DOMPurify) · [QRCode](https://github.com/soldair/node-qrcode) · [Lottie React](https://github.com/Gamote/lottie-react) · [react-hotkeys-hook](https://github.com/JohannesKlauss/react-hotkeys-hook) · [next-themes](https://github.com/pacocoursey/next-themes) |
-| **开发工具** | [Biome](https://biomejs.dev/) · [Lefthook](https://github.com/evilmartians/lefthook) · [Terser](https://terser.org/)                                                                                                                                                                                                            |
-
-## 🚀 快速开始
-
-### 环境要求
-
-- Node.js 24（与项目开发环境一致）
-- pnpm 12.4.2（见 `package.json` 的 `packageManager`）
-
-### 安装步骤
+使用 Node.js 24 和 [package.json](./package.json) 指定的 pnpm 版本：
 
 ```bash
-# 克隆项目
 git clone https://github.com/Life-Palette/LifePalette-Web.git
 cd LifePalette-Web
-
-# 安装依赖
-pnpm install
-
-# 复制环境变量配置
-cp .env.example .env.local
-
-# 启动开发服务器
+pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-启动前，请在 `.env.local` 中填写自己的服务配置。前端需要配套 API 服务；地图功能还需配置可用的地图应用地址。页面启动不代表这些服务已就绪。
+默认打开 [localhost:9531](http://localhost:9531/)。要连本地后端和地图，在仓库根目录创建 `.env.development.local`：
 
-PowerShell 用户可用 `Copy-Item .env.example .env.local` 复制配置文件。
-
-### 可用脚本
-
-```bash
-pnpm dev          # 启动开发服务器
-pnpm build        # 构建生产版本
-pnpm preview      # 预览生产构建
-pnpm lint         # 代码检查
-pnpm lint:fix     # 自动修复代码规范问题
-pnpm ui:add       # 添加 shadcn/ui 组件
+```dotenv
+VITE_API_BASE_URL=http://127.0.0.1:9530/api/v1
+VITE_MAP_BASE_URL=http://localhost:9533
 ```
 
-## 📁 项目结构
+分别启动 [Server](https://github.com/Life-Palette/server) 和 [Maps](https://github.com/Life-Palette/map) 的本地服务。改完环境变量后重启 Web，其他变量见 [配置示例](./.env.example)。
 
-```
-src/
-├── components/          # 组件目录
-│   ├── auth/           # 认证相关组件
-│   ├── chat/           # 聊天功能组件
-│   ├── colors/         # 颜色画廊组件
-│   ├── common/         # 通用组件
-│   ├── editor/         # 富文本编辑器
-│   ├── layout/         # 布局组件
-│   ├── lottie/         # Lottie 动画
-│   ├── map/            # 地图相关组件
-│   ├── media/          # 媒体处理组件
-│   ├── notification/   # 通知组件
-│   ├── post/           # 话题/帖子组件
-│   ├── profile/        # 个人资料组件
-│   ├── search/         # 搜索组件
-│   └── ui/             # UI 基础组件
-├── config/             # 配置文件
-├── constants/          # 常量定义
-├── hooks/              # 自定义 Hooks
-├── lib/                # 工具库
-├── pages/              # 页面组件
-├── routes/             # 路由配置
-├── services/           # API 服务
-├── types/              # TypeScript 类型
-└── utils/              # 工具函数
-```
+| 命令                                                        | 用途                         |
+| ----------------------------------------------------------- | ---------------------------- |
+| `pnpm lint`                                                 | 检查代码规范                 |
+| `pnpm lint:fix`                                             | 应用可自动修复的规则         |
+| `pnpm exec tsc --noEmit`                                    | 检查 TypeScript 类型         |
+| `node --experimental-strip-types --test scripts/test-*.mjs` | 运行上传、定位和标记回归测试 |
+| `pnpm build` / `pnpm preview`                               | 构建和预览生产包             |
 
-## 📄 License
+## 代码从哪里看
 
-MIT License © 2025 LifePalette
+- `src/routes`、`src/pages`：路由与页面，包括话题详情和发布编辑。
+- `src/components`、`src/hooks`：媒体预览、照片墙、地图嵌入及交互逻辑。
+- `src/services`、`src/config`：API、上传和环境配置。
+- `scripts`：本地回归测试。
 
----
+**技术栈：** React、TypeScript、Vite；TanStack Router、Query、Form 与 Virtual；Tailwind CSS、Radix UI；富文本由 Plate 和 Slate 提供。媒体界面使用 [EOS](https://github.com/IceyWu/eos) 和 [LifePalette UI](https://github.com/Life-Palette/packages)。
 
-<p align="center">
-  Made with ❤️ by the LifePalette Team
-</p>
+[更新日志](./CHANGELOG.md) · [发布记录](https://github.com/Life-Palette/LifePalette-Web/releases) · [旧版 Vue 源码](https://github.com/Life-Palette/LifePalette-Web/tree/vue)
+
+MIT License
