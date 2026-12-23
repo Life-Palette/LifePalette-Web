@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.3
+
+### Patch Changes
+
+- 1d58f2c: Automatically report visits to the homepage and public photo detail pages to Hub.
+
 ## 1.2.2
 
 ### Patch Changes
