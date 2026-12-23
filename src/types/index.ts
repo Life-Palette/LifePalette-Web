@@ -6,6 +6,7 @@ export interface PostImage {
   blurhash: string;
   height: number;
   imageMarkers?: ImageMarker[];
+  isPrivate?: boolean;
   lat?: number;
   lng?: number;
   name: string;

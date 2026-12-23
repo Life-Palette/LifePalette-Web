@@ -24,6 +24,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 import { toast } from "sonner";
 import ConfirmDialog from "@/components/common/confirm-dialog";
+import { HubAnalyticsPublicPhotoView } from "@/components/common/hub-analytics";
 import LoadingSpinner from "@/components/common/loading-spinner";
 import MarkdownRenderer from "@/components/editor/markdown-renderer";
 import RichTextContent from "@/components/editor/rich-text-content";
@@ -40,6 +41,7 @@ import {
   useDeleteTopic,
   useTopicDetail,
 } from "@/hooks/use-topic-detail";
+import { isPublicPhotoDetail } from "@/lib/hub-analytics";
 
 // 注册 Eos Web Components
 registerComponents();
@@ -650,6 +652,16 @@ export default function SimpleImageDetail({
               返回
             </Button>
           </div>
+          <HubAnalyticsPublicPhotoView
+            enabled={
+              isOpen &&
+              canReadTopic &&
+              isPublicPhotoDetail(topic?.images, {
+                anonymous: !isAuthenticated,
+              })
+            }
+            topicId={topicId}
+          />
           {detailContent}
         </article>
       ) : (

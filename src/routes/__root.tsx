@@ -4,6 +4,7 @@ import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { AliveScope } from "react-activation";
 import EmailBindChecker from "@/components/auth/email-bind-checker";
 import ErrorBoundary from "@/components/common/error-boundary";
+import { HubAnalyticsPageViews } from "@/components/common/hub-analytics";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { queryClient } from "@/lib/query-client";
 
@@ -15,6 +16,7 @@ export const Route = createRootRoute({
           <AliveScope>
             <div className="bg-background text-foreground min-h-screen">
               <Outlet />
+              <HubAnalyticsPageViews />
             </div>
             {/* 邮箱绑定检查弹窗 */}
             <EmailBindChecker />

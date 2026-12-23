@@ -13,6 +13,7 @@ export function transformTopic(t: any): Post {
       imageMarkers: readImageMarkers(f.image_markers),
       blurhash: f.blurhash || "",
       height: f.height || 0,
+      isPrivate: typeof f.is_private === "boolean" ? f.is_private : undefined,
       name: f.name || "",
       lat: typeof f.lat === "number" ? f.lat : undefined,
       lng: typeof f.lng === "number" ? f.lng : undefined,
