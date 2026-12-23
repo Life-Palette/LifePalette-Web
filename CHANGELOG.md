@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.4
+
+### Patch Changes
+
+- 986b6c9: 修复实况照片大图预览时的画面重叠和尺寸偏差。
+
 ## 1.2.3
 
 ### Patch Changes
