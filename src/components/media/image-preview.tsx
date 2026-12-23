@@ -24,13 +24,15 @@ export default function ImagePreview({
   const liveViewer = useRef<{
     node: HTMLElement;
     instance: LivePhotoViewer;
+    showPoster: () => void;
   } | null>(null);
   const destroyLiveViewer = useCallback(() => {
     const { current } = liveViewer;
     liveViewer.current = null;
     if (current) {
-      current.instance.destroy();
+      current.showPoster();
       delete current.node.dataset.livePhotoMounted;
+      current.instance.destroy();
     }
   }, []);
   useEffect(() => {
@@ -68,57 +70,59 @@ export default function ImagePreview({
           return;
         }
 
-        const { placeholderId } = container.dataset;
-        const removePlaceholder = () => {
-          if (!placeholderId) {
-            return;
-          }
-          document.querySelector(`#${CSS.escape(placeholderId)}`)?.remove();
+        const poster = container.parentElement?.querySelector<HTMLElement>(
+          ":scope > [data-live-photo-preview-poster]"
+        );
+        const showPoster = () => {
+          poster?.style.removeProperty("visibility");
         };
 
-        // 等待布局稳定后再获取尺寸并初始化 LivePhotoViewer
         requestAnimationFrame(() => {
-          const rect = container.getBoundingClientRect();
-          const width = rect.width || undefined;
-          const height = rect.height || undefined;
-
-          // 创建 LivePhotoViewer 实例
           if (!container.isConnected || container.dataset.livePhotoMounted) {
             return;
           }
           destroyLiveViewer();
           container.dataset.livePhotoMounted = "true";
-          const instance = new LivePhotoViewer({
-            container,
-            height,
-            imageCustomization: {
-              attributes: {
-                alt: "Live Photo",
-                loading: "lazy",
-              },
-              styles: {
-                objectFit: "contain",
-              },
-            },
-            photoSrc: demoSource.photoSrc,
-            videoSrc: demoSource.videoSrc,
-            width,
-          });
-          liveViewer.current = { node: container, instance };
 
-          // 等待 live-photo 图片加载完成后移除 blurhash 占位
-          requestAnimationFrame(() => {
-            const image = container.querySelector("img");
-            if (!image) {
-              removePlaceholder();
-              return;
-            }
-            if (image.complete) {
-              removePlaceholder();
-              return;
-            }
-            image.addEventListener("load", removePlaceholder, { once: true });
-          });
+          try {
+            const instance = new LivePhotoViewer({
+              container,
+              height: "100%",
+              imageCustomization: {
+                attributes: {
+                  alt: "Live Photo",
+                  loading: "eager",
+                },
+                styles: {
+                  objectFit: "contain",
+                },
+              },
+              onError: (error) => {
+                if (error.type === "PHOTO_LOAD_ERROR") {
+                  showPoster();
+                }
+              },
+              onPhotoLoad: (_event, image) => {
+                if (
+                  container.dataset.livePhotoMounted &&
+                  container.contains(image) &&
+                  image.naturalWidth > 0
+                ) {
+                  // Keep the poster mounted for measurements and marker placement,
+                  // but never paint it underneath the decoded player image.
+                  poster?.style.setProperty("visibility", "hidden");
+                }
+              },
+              photoSrc: demoSource.photoSrc,
+              videoCustomization: { styles: { objectFit: "contain" } },
+              videoSrc: demoSource.videoSrc,
+              width: "100%",
+            });
+            liveViewer.current = { node: container, instance, showPoster };
+          } catch {
+            delete container.dataset.livePhotoMounted;
+            showPoster();
+          }
         });
       },
     }),

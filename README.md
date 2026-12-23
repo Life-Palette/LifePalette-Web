@@ -65,10 +65,4 @@ pnpm dev
 
 [更新日志](./CHANGELOG.md) · [发布记录](https://github.com/Life-Palette/LifePalette-Web/releases) · [旧版 Vue 源码](https://github.com/Life-Palette/LifePalette-Web/tree/vue)
 
-## Web 访问统计
-
-默认构建不启用。配置 VITE_HUB_ANALYTICS_PRODUCT_ID 和 VITE_HUB_ANALYTICS_WEB_ENDPOINT_ID 后，生产构建才会自动上报首页与公开照片详情访问；GitHub 发布把同名仓库变量传给 Docker 构建。浏览器声明不跟踪时不上报。
-
-请求仅含页面类别、随机事件编号和浏览器编号，不发送帐号、照片、URL 或搜索词。Hub 会记录来源 IP 和大致地区。上报失败不影响页面使用。
-
 MIT License

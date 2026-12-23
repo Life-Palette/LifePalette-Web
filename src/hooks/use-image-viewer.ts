@@ -303,15 +303,17 @@ export function useImageViewer(
           }
         });
         frame.appendChild(image);
+        return image;
       };
 
       if (imgObj.type === "live-photo") {
         const imageFrame = createImageFrame();
-        appendPhoto(
+        const poster = appendPhoto(
           imageFrame,
           (imgObj as ViewerItem & { displaySrc?: string }).displaySrc ||
             imgObj.src
         );
+        poster.dataset.livePhotoPreviewPoster = "";
         const livePhotoContainer = document.createElement("div");
         livePhotoContainer.id = `live-photo-container-${idx}`;
         livePhotoContainer.style.position = "absolute";
@@ -416,6 +418,7 @@ export function useImageViewer(
         "info",
       ],
       onClose: initialOptions.onClose,
+      onIndexChange: initialOptions.onIndexChange,
       onImageLoad:
         initialOptions.onImageLoad ||
         ((_imgObj: ViewerItem, _idx: number) => undefined),
