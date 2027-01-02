@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.5
+
+### Patch Changes
+
+- b46644f: Add compact interactive recorded travel routes and route badges using Dousen 0.2.0.
+
 ## 1.2.4
 
 ### Patch Changes
