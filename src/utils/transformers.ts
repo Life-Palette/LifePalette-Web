@@ -50,6 +50,7 @@ export function transformTopic(t: any): Post {
     content: t.content_preview || t.content || "",
     contentType: t.content_type || "html",
     createdAt: t.created_at || t.createdAt,
+    hasRouteData: t.has_route_data === true,
     id: t.sec_uid || String(t.id),
     images,
     isLiked: t.is_liked || t.isLiked,

@@ -55,6 +55,7 @@ minimumReleaseAgeExclude:
   - "@life-palette/ui@0.1.0 || 0.1.1 || 0.1.2"
 
   - viewer-pro@0.2.2
+  - dousen@0.2.0
 
 overrides:
   "@expo/fingerprint>minimatch": 11.0.19

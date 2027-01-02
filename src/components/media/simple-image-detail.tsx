@@ -28,6 +28,7 @@ import { HubAnalyticsPublicPhotoView } from "@/components/common/hub-analytics";
 import LoadingSpinner from "@/components/common/loading-spinner";
 import MarkdownRenderer from "@/components/editor/markdown-renderer";
 import RichTextContent from "@/components/editor/rich-text-content";
+import { TripRouteSection } from "@/components/map/trip-route-section";
 import ImagePreview from "@/components/media/image-preview";
 import type { MediaCarouselRef } from "@/components/media/media-carousel";
 import MediaCarousel from "@/components/media/media-carousel";
@@ -491,7 +492,11 @@ export default function SimpleImageDetail({
                 className={`min-w-0 px-4 py-5 sm:px-6 sm:py-6 ${hasImages ? "lg:flex lg:min-h-full lg:flex-col" : ""}`}
               >
                 <div
-                  className={hasImages ? "lg:flex-auto" : ""}
+                  className={
+                    hasImages
+                      ? "lg:flex-auto lg:has-[[data-trip-route]]:flex-none"
+                      : ""
+                  }
                   data-topic-reading-area
                 >
                   <h1 className="text-foreground text-2xl leading-snug font-semibold break-words">
@@ -524,6 +529,9 @@ export default function SimpleImageDetail({
                       ))}
                     </div>
                   )}
+                  {canReadTopic && isOpen && topic.hasRouteData ? (
+                    <TripRouteSection topicId={topicId} viewerId={viewerId} />
+                  ) : null}
                 </div>
                 <div className="mt-5 mb-6 flex flex-wrap gap-2">
                   <motion.button

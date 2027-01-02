@@ -1,5 +1,6 @@
 import type { MediaLocation } from "@life-palette/ui";
 import type { ImageMarker } from "@/types";
+import type { TopicTrip } from "@/utils/trip-route";
 import { http } from "../http";
 
 // ============ 话题 ============
@@ -42,6 +43,8 @@ export const topicsApi = {
     params?: { include_location?: boolean; include_trip_files?: boolean },
     options?: Pick<RequestInit, "cache" | "signal">
   ) => http.get(`/topics/${secUid}`, params, options),
+  getTrip: (secUid: string, options?: Pick<RequestInit, "signal">) =>
+    http.get<TopicTrip>(`/topics/${secUid}/trip`, undefined, options),
   list: (params?: TopicParams) => http.get("/topics", params),
   update: (secUid: string, data: TopicUpdate) =>
     http.put(`/topics/${secUid}`, data),

@@ -236,6 +236,9 @@ importers:
       dompurify:
         specifier: ^3.5.1
         version: 3.5.1
+      dousen:
+        specifier: 0.2.0
+        version: 0.2.0
       framer-motion:
         specifier: ^15.0.3
         version: 15.0.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3289,6 +3292,10 @@ packages:
   dotenv@17.4.2:
     resolution: {integrity: sha512-nI4U3TottKAcAD9LLud4Cb7b2QztQMUEfHbvhTH09bqXTxnSie8WnjPALV/WMCrJZ6UV/qHJ6L03OqO3LcdYZw==}
     engines: {node: '>=12'}
+
+  dousen@0.2.0:
+    resolution: {integrity: sha512-9dkHWggKsZc6zm6Sdg6/RCBRQVAu/YTMGzMPr5YICB48RJcbxZ3llunyd5gpaD9EudsMuthU9gnacJG9or9l5w==}
+    engines: {node: '>=20'}
 
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
@@ -9315,6 +9322,8 @@ snapshots:
       is-obj: 2.0.0
 
   dotenv@17.4.2: {}
+
+  dousen@0.2.0: {}
 
   dunder-proto@1.0.1:
     dependencies:

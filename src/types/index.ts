@@ -29,6 +29,7 @@ export interface Post {
   contentType?: string;
   createdAt: string;
   file_sec_uids?: string[];
+  hasRouteData?: boolean;
   id: string;
   images?: PostImage[];
   isLiked: boolean;

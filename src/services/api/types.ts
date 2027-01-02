@@ -41,6 +41,7 @@ export interface ApiTopic {
   content?: string;
   created_at: string;
   files?: ApiFile[];
+  has_route_data?: boolean;
   is_collected?: boolean;
   is_liked?: boolean;
   is_pinned: boolean;

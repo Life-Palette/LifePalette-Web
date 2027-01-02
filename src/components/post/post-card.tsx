@@ -5,7 +5,7 @@
 /* biome-ignore-all lint/performance/noJsxPropsBind: card actions intentionally capture post state */
 
 import { useNavigate } from "@tanstack/react-router";
-import { Bookmark, Heart, MapPin, MessageCircle } from "lucide-react";
+import { Bookmark, Heart, MapPin, MessageCircle, Route } from "lucide-react";
 import ErrorBoundary from "@/components/common/error-boundary";
 import MarkdownRenderer from "@/components/editor/markdown-renderer";
 import RichTextContent from "@/components/editor/rich-text-content";
@@ -132,15 +132,27 @@ export default function PostCard({
       >
         {/* 纯文本动态的引用标记 - 已移除，改为背景装饰 */}
 
-        <h3
-          className={`text-foreground group-hover:text-primary/90 mb-3 line-clamp-3 font-bold tracking-tight transition-colors ${
-            post.images.length === 0
-              ? "text-xl leading-relaxed"
-              : "line-clamp-2 text-lg"
-          }`}
-        >
-          {post.title}
-        </h3>
+        <div className="mb-3 flex items-start justify-between gap-2">
+          <h3
+            className={`text-foreground group-hover:text-primary/90 line-clamp-3 min-w-0 font-bold tracking-tight transition-colors ${
+              post.images.length === 0
+                ? "text-xl leading-relaxed"
+                : "line-clamp-2 text-lg"
+            }`}
+          >
+            {post.title}
+          </h3>
+          {post.hasRouteData === true && (
+            <Badge
+              className="shrink-0 gap-1 font-normal"
+              data-route-badge
+              variant="secondary"
+            >
+              <Route aria-hidden size={12} />
+              轨迹
+            </Badge>
+          )}
+        </div>
         {post.contentType === "markdown" ? (
           <div
             className={`text-muted-foreground mb-4 leading-relaxed ${
